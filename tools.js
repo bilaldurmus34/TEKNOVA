@@ -70,8 +70,6 @@ async function smartAI(q) {
   return "⚠️ Yanıt alınamadı, lütfen tekrar deneyin.";
 }
 
-  return "🧠 “" + q + "” için daha kısa bir anahtar kelime deneyebilirsin.";
-}
 function compressRealImage(file) {
   const out = document.getElementById("toolOut");
   if (!file) return;
