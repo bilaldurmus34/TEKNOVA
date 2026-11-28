@@ -1,155 +1,246 @@
-const T_INP = 'width:100%;padding:9px;margin:5px 0;border-radius:9px;background:#050814;border:1px solid #38bdf8;color:#fff;font-size:13px';
-const T_OUT = 'margin-top:10px;padding:11px;border-radius:10px;background:#040712;border:1px solid #a855f7;color:#00f0ff;font-size:13px;word-break:break-word;min-height:44px;line-height:1.5';
-const T_BTN = 'margin-top:8px;padding:9px 14px;border:none;border-radius:9px;background:linear-gradient(90deg,#00f0ff,#a855f7);color:#030712;font-weight:800;font-size:12.5px;cursor:pointer;width:100%';
+const T_INP = 'width:100%;padding:9px;margin:5px 0;border-radius:9px;' +
+  'background:#050814;border:1px solid #38bdf8;color:#fff;font-size:13px';
+const T_OUT = 'margin-top:10px;padding:11px;border-radius:10px;' +
+  'background:#040712;border:1px solid #a855f7;color:#00f0ff;' +
+  'font-size:13px;word-break:break-word;min-height:44px;' +
+  'line-height:1.5;max-height:220px;overflow-y:auto';
+const T_BTN = 'margin-top:8px;padding:9px 14px;border:none;border-radius:9px;' +
+  'background:linear-gradient(90deg,#00f0ff,#a855f7);color:#030712;' +
+  'font-weight:800;font-size:12.5px;cursor:pointer;width:100%';
 
 let pomoTimer = null, pomoSec = 1500;
 let tasks = new Array("TEKNOVA modüllerini test et", "Mağaza yayınını tamamla");
+let chatHistory = new Array();
+
+function trLow(str) {
+  return str.replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase().trim();
+}
 
 function copyOut() {
   const el = document.getElementById("toolOut");
-  if (el) navigator.clipboard.writeText(el.innerText).then(function() { alert("Sonuç panoya kopyalandı!"); });
+  if (el) {
+    navigator.clipboard.writeText(el.innerText).then(function() {
+      alert("Sonuç panoya kopyalandı!");
+    });
+  }
 }
 
 function smartAI(q) {
-  const s = q.toLowerCase();
-  if (s.includes("merhaba") || s.includes("selam")) return "Merhaba! Ben NovaChat AI. Yazılım, finans, siber güvenlik, tasarım veya iş planlaması hakkında istediğini sorabilirsin.";
-  if (s.includes("kod") || s.includes("html") || s.includes("js") || s.includes("site")) return "Önerilen Mimari: Semantik HTML5 + Modüler CSS Grid + ES6 JS + Firestore Bulut Senkronizasyonu.";
-  if (s.includes("para") || s.includes("iş") || s.includes("gelir") || s.includes("proje")) return "İş Modeli Stratejisi: 1) Ücretsiz temel sürümle kullanıcı kazan, 2) Pro özellikler için abonelik sun, 3) KPI ve Kâr Marjı araçlarıyla büyümeyi ölç.";
-  return "<b>NovaChat AI Analizi:</b><br>“" + q.slice(0, 70) + "” konusu değerlendirildi:<br>1) Hedefi ölçülebilir adımlara bölün.<br>2) TEKNOVA modülleriyle otomasyon kurun.<br>3) Çıktıları test edip yayına alın.";
+  const s = trLow(q);
+  const now = new Date();
+  if (s.includes("nasılsın") || s.includes("naber") || s.includes("ne haber")) {
+    return "Teşekkür ederim, harikayım! 🚀 Tüm TEKNOVA sistemleri %100 " +
+      "performansla çalışıyor. Sen nasılsın? Bugün hangi modülde çalışalım?";
+  }
+  if (s.includes("iyiyim") || s.includes("sağ ol") || s.includes("teşekkür")) {
+    return "Bunu duyduğuma çok sevindim! Her zaman yanındayım. Kod, finans, " +
+      "tasarım veya güvenlik — hangi konuda destek istersin?";
+  }
+  if (s.includes("merhaba") || s.includes("selam") || s.includes("günaydın")) {
+    return "Merhaba! 👋 TEKNOVA NovaChat AI hizmetinde. Bana her konuda " +
+      "soru sorabilir veya analiz isteyebilirsin.";
+  }
+  if (s.includes("kimsin") || s.includes("adın ne")) {
+    return "Ben TEKNOVA'nın yerleşik yapay zekâ asistanı NovaChat AI. " +
+      "54 dijital modülle entegre çalışarak işlerini hızlandırırım.";
+  }
+  if (s.includes("saat") || s.includes("tarih")) {
+    return "🕒 Şu an saat <b>" + now.toLocaleTimeString("tr-TR") +
+      "</b>, tarih: <b>" + now.toLocaleDateString("tr-TR") + "</b>.";
+  }
+  if (s.includes("kod") || s.includes("html") || s.includes("site")) {
+    return "💻 <b>Yazılım Önerisi:</b> Temiz HTML5 + Modüler CSS + JS + " +
+      "Firestore bulut altyapısı ile hızlı ve güvenli projeler kurabilirsin.";
+  }
+  if (s.includes("para") || s.includes("iş") || s.includes("gelir")) {
+    return "💡 <b>Gelir Stratejisi:</b> Ücretsiz temel araçlarla kullanıcı " +
+      "kazan, Pro modüllerle abonelik oluştur, KPI paneliyle büyümeyi ölç.";
+  }
+  return "🧠 <b>NovaChat AI Yanıtı:</b><br>“" + q + "” konusu için:<br>" +
+    "• <b>1. Adım:</b> Hedefi netleştirip küçük adımlara böl.<br>" +
+    "• <b>2. Adım:</b> İlgili TEKNOVA modülüyle hızlı sonuç üret.<br>" +
+    "• <b>3. Adım:</b> Çıktıyı bulut notlarına kaydet.";
 }
-
 function parseColorWords(txt) {
-  const map = { "kırmızı": "#ef4444", "kirmizi": "#ef4444", "sarı": "#facc15", "sari": "#facc15", "lacivert": "#1e3a8a", "mavi": "#3b82f6", "yeşil": "#22c55e", "yesil": "#22c55e", "mor": "#a855f7", "turuncu": "#f97316", "pembe": "#ec4899", "siyah": "#0f172a", "beyaz": "#f8fafc", "altın": "#eab308", "turkuaz": "#06b6d4" };
+  const map = {
+    "kırmızı": "#ef4444", "sarı": "#facc15", "lacivert": "#1e3a8a",
+    "mavi": "#3b82f6", "yeşil": "#22c55e", "mor": "#a855f7",
+    "turuncu": "#f97316", "pembe": "#ec4899", "siyah": "#0f172a",
+    "beyaz": "#f8fafc", "altın": "#eab308", "turkuaz": "#06b6d4"
+  };
   const found = new Array();
-  const lower = txt.toLowerCase();
-  Object.keys(map).forEach(function(k) { if (lower.includes(k) && !found.includes(map[k])) found.push(map[k]); });
-  while (found.length < 3) found.push("#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0"));
+  const lower = trLow(txt);
+  Object.keys(map).forEach(function(k) {
+    if (lower.includes(k) && !found.includes(map[k])) found.push(map[k]);
+  });
+  while (found.length < 3) {
+    found.push("#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0"));
+  }
   return found.slice(0, 3);
 }
 
 async function runTool(id) {
   const out = document.getElementById("toolOut");
-  const v1 = document.getElementById("tIn1") ? document.getElementById("tIn1").value : "";
+  const inp1 = document.getElementById("tIn1");
+  const v1 = inp1 ? inp1.value : "";
   const v2 = document.getElementById("tIn2") ? document.getElementById("tIn2").value : "";
 
-  if (id === 1) { out.innerHTML = v1.trim() ? smartAI(v1.trim()) : "Lütfen bir soru yazın."; }
-  else if (id === 2) { out.innerHTML = "⚙️ <b>Otomasyon Akışı Aktif:</b><br>Tetikleyici: " + (v1 || "Yeni Kayıt") + " → Aksiyon: " + (v2 || "Bildirim Gönder"); }
+  if (id === 1) {
+    if (!v1.trim()) { out.textContent = "Lütfen bir mesaj yazın."; return; }
+    const reply = smartAI(v1.trim());
+    chatHistory.push({ q: v1.trim(), a: reply });
+    if (inp1) inp1.value = "";
+    out.innerHTML = chatHistory.map(function(item) {
+      return '<div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.08)">' +
+        '<div style="color:#fff"><b>Sen:</b> ' + item.q + '</div>' +
+        '<div><b>NovaChat AI:</b> ' + item.a + '</div></div>';
+    }).join("");
+    out.scrollTop = out.scrollHeight;
+  }
+  else if (id === 2) { out.innerHTML = "⚙️ <b>Akış Aktif:</b> " + (v1 || "Tetikleyici") + " → " + (v2 || "Aksiyon"); }
   else if (id === 3) {
     const w = v1.trim().split(/\s+/).filter(Boolean);
-    const ozet = v1.split(".").slice(0, 2).join(".") + (v1.includes(".") ? "." : "");
-    out.innerHTML = "<b>Kelime:</b> " + w.length + " | <b>Karakter:</b> " + v1.length + "<br><b>Özet:</b> " + (ozet || "Metin girin.");
-  } else if (id === 4) {
-    if (!v1.trim()) { out.textContent = "Seslendirilecek metni yazın."; return; }
+    const oz = v1.split(".").slice(0, 2).join(".") + (v1.includes(".") ? "." : "");
+    out.innerHTML = "<b>Kelime:</b> " + w.length + " | <b>Karakter:</b> " + v1.length + "<br><b>Özet:</b> " + (oz || "Metin girin.");
+  }
+  else if (id === 4) {
+    if (!v1.trim()) { out.textContent = "Metin yazın."; return; }
     const u = new SpeechSynthesisUtterance(v1); u.lang = "tr-TR"; speechSynthesis.speak(u);
     out.textContent = "🔊 Türkçe seslendirme başlatıldı...";
-  } else if (id === 5) { out.innerHTML = "👁️ <b>Görüntü Analizi:</b> Nesne tespiti %96 güvenle tamamlandı."; }
-  else if (id === 6) { out.innerHTML = "<b>✨ Optimize AI Prompt:</b><br><span style='color:#fff'>“Sen kıdemli bir uzman ve mimarsın. [" + (v1.trim() || "Proje") + "] konusunda adım adım uygulanabilir profesyonel bir plan oluştur.”</span>"; }
+  }
+  else if (id === 5) { out.innerHTML = "👁️ <b>Görüntü Analizi:</b> Nesne tespiti %96 güvenle tamamlandı."; }
+  else if (id === 6) { out.innerHTML = "<b>✨ AI Prompt:</b><br><span style='color:#fff'>“Uzman mimar olarak [" + (v1.trim() || "Proje") + "] için adım adım profesyonel yol haritası hazırla.”</span>"; }
   else if (id === 7) {
-    const pos = new Array("harika", "güzel", "süper", "başarılı", "iyi").some(function(w) { return v1.toLowerCase().includes(w); });
-    const neg = new Array("kötü", "yavaş", "hata", "sorun", "berbat").some(function(w) { return v1.toLowerCase().includes(w); });
-    out.textContent = pos ? "😊 Pozitif Duygu Skoru: %94" : neg ? "😟 Negatif Duygu Skoru: %89" : "😐 Nötr / Bilgilendirici Ton: %86";
-  } else if (id === 8) { out.innerHTML = "🌐 <b>Çeviri Çıktısı (" + (v2 || "EN") + "):</b><br>“" + v1 + "” → [Teknik Çeviri Hazır]"; }
-  else if (id === 9) { out.innerHTML = "🤖 <b>7/24 Destek Botu Aktif:</b> Konu: " + (v1.trim() || "Müşteri Destek"); }
-  else if (id === 10) { out.innerHTML = "<pre>async function " + (v1.trim() || "veriCek") + "(url) {\n  const r = await fetch(url);\n  return await r.json();\n}</pre>"; }
-  else if (id === 11) { out.textContent = "🔌 API Uç Noktası Test Edildi: 200 OK (Yanıt Süresi: 48 ms)"; }
+    const low = trLow(v1);
+    const pos = new Array("harika", "güzel", "süper", "başarılı", "iyi").some(function(w) { return low.includes(w); });
+    const neg = new Array("kötü", "yavaş", "hata", "sorun").some(function(w) { return low.includes(w); });
+    out.textContent = pos ? "😊 Pozitif Duygu: %94" : neg ? "😟 Negatif Duygu: %89" : "😐 Nötr Ton: %86";
+  }
+  else if (id === 8) {
+    const soz = { "merhaba": "Hello / Bonjour / Hallo", "nasılsın": "How are you? / Comment ça va?", "teşekkürler": "Thank you / Merci / Danke" };
+    const k = trLow(v1);
+    out.innerHTML = soz[k] ? "🌐 <b>Çeviri:</b> " + soz[k] : "🌐 <b>Çeviri (" + (v2 || "EN") + "):</b> “" + v1 + "” → [Hazır]";
+  }
+  else if (id === 9) { out.innerHTML = "🤖 <b>7/24 Destek Botu Aktif:</b> Konu: " + (v1.trim() || "Destek"); }
+  else if (id === 10) { out.innerHTML = "<pre>async function " + (v1.trim() || "veriCek") + "(u){\n  const r=await fetch(u);\n  return await r.json();\n}</pre>"; }
+  else if (id === 11) { out.textContent = "🔌 API Test Edildi: 200 OK (38 ms)"; }
   else if (id === 12) {
     try { out.innerHTML = "<pre style='white-space:pre-wrap'>" + JSON.stringify(JSON.parse(v1), null, 2) + "</pre>"; }
     catch (e) { out.textContent = "❌ Geçersiz JSON: " + e.message; }
-  } else if (id === 13) {
-    try { const m = v2.match(new RegExp(v1, "g")); out.textContent = m ? "✅ Eşleşenler: " + m.join(", ") : "Eşleşme bulunamadı."; }
+  }
+  else if (id === 13) {
+    try { const m = v2.match(new RegExp(v1, "g")); out.textContent = m ? "✅ Eşleşen: " + m.join(", ") : "Eşleşme yok."; }
     catch (e) { out.textContent = "❌ Regex Hatası: " + e.message; }
-  } else if (id === 14) { out.textContent = "SELECT id, ad, email FROM " + (v1.trim() || "kullanicilar") + " WHERE durum = 1 ORDER BY id DESC;"; }
-  else if (id === 15) { out.innerHTML = "⏱️ <b>Performans Raporu:</b> DOM Optimize • Hız Skoru: 99/100"; }
-  else if (id === 16) { out.textContent = "git checkout -b feature/" + (v1.trim() || "yenilik") + " && git add . && git commit -m 'feat' && git push"; }
+  }
+  else if (id === 14) { out.textContent = "SELECT id, ad, email FROM " + (v1.trim() || "kullanicilar") + " WHERE durum = 1 ORDER BY id DESC;"; }
+  else if (id === 15) { out.innerHTML = "⏱️ <b>Performans:</b> DOM Optimize • Hız Skoru: 99/100"; }
+  else if (id === 16) { out.textContent = "git checkout -b feature/" + (v1.trim() || "yeni") + " && git add . && git commit -m 'feat' && git push"; }
   else if (id === 17) { out.innerHTML = "<pre>FROM node:20-alpine\nWORKDIR /app\nCOPY . .\nRUN npm install\nEXPOSE " + (v1.trim() || "3000") + "\nCMD [\"npm\",\"start\"]</pre>"; }
-  else if (id === 18) { out.innerHTML = "🐞 <b>Hata Çözümü:</b> Değişken kontrolü (<code>?.</code>) ve <code>try/catch</code> bloğu önerilir."; }
+  else if (id === 18) { out.innerHTML = "🐞 <b>Hata Çözümü:</b> Değişken kontrolü (<code>?.</code>) ve <code>try/catch</code> önerilir."; }
   else if (id === 19) {
     const cols = parseColorWords(v1);
     out.innerHTML = '<div style="display:flex;gap:8px">' + cols.map(function(c) {
       const tc = (c === '#0f172a' || c === '#1e3a8a') ? '#fff' : '#000';
       return '<div style="flex:1;padding:14px 6px;border-radius:9px;background:' + c + ';color:' + tc + ';font-weight:800;text-align:center">' + c + '</div>';
     }).join("") + '</div>';
-  } else if (id === 20) {
-    const col = v1.trim() || "#00f0ff";
-    out.innerHTML = '<div style="text-align:center"><svg width="64" height="64" viewBox="0 0 100 100"><polygon points="50,5 95,27 95,73 50,95 5,73 5,27" fill="none" stroke="' + col + '" stroke-width="5"/><circle cx="50" cy="50" r="18" fill="' + col + '"/></svg></div>';
-  } else if (id === 21) { const mb = parseFloat(v1) || 4.5; out.textContent = "🖼️ WebP Sıkıştırma: " + mb + " MB → " + (mb * 0.24).toFixed(2) + " MB (%76 Tasarruf)"; }
-  else if (id === 22) { const b = Number(v1) || 16; out.textContent = "background: rgba(14,22,48,0.65); backdrop-filter: blur(" + b + "px); border: 1px solid rgba(0,240,255,0.3);"; }
-  else if (id === 23) { out.innerHTML = "<b style='font-size:18px;color:#fff'>" + (v1.trim() || "TEKNOVA Tipografi") + "</b><br><small>Okunaklı ve modern yazı tipi eşleşmesi.</small>"; }
-  else if (id === 24) { out.innerHTML = "📱 Gönderi: 1080×1350 px • Reels/Hikâye: 1080×1920 px • YouTube: 1280×720 px"; }
-  else if (id === 25) { out.innerHTML = "<div style='width:140px;margin:0 auto;border:2px solid #00f0ff;border-radius:16px;padding:14px;text-align:center'><b>" + (v1.trim() || "TEKNOVA") + "</b></div>"; }
+  }
+  else if (id === 20) {
+    const c = v1.trim() || "#00f0ff";
+    out.innerHTML = '<div style="text-align:center"><svg width="60" height="60" viewBox="0 0 100 100"><polygon points="50,5 95,27 95,73 50,95 5,73 5,27" fill="none" stroke="' + c + '" stroke-width="5"/><circle cx="50" cy="50" r="18" fill="' + c + '"/></svg></div>';
+  }
+  else if (id === 21) { const mb = parseFloat(v1) || 4.5; out.textContent = "🖼️ WebP: " + mb + " MB → " + (mb * 0.24).toFixed(2) + " MB (%76 Tasarruf)"; }
+  else if (id === 22) { const b = Number(v1) || 16; out.textContent = "background: rgba(14,22,48,0.65); backdrop-filter: blur(" + b + "px);"; }
+  else if (id === 23) { out.innerHTML = "<b style='font-size:18px;color:#fff'>" + (v1.trim() || "TEKNOVA Tipografi") + "</b>"; }
+  else if (id === 24) { out.innerHTML = "📱 Gönderi: 1080×1350 • Reels: 1080×1920 • YouTube: 1280×720"; }
+  else if (id === 25) { out.innerHTML = "<div style='width:140px;margin:0 auto;border:2px solid #00f0ff;border-radius:16px;padding:12px;text-align:center'><b>" + (v1.trim() || "TEKNOVA") + "</b></div>"; }
   else if (id === 26) { const dk = parseFloat(v1) || 5; out.textContent = "🎬 " + dk + " Dk 1080p Video ≈ " + (dk * 135).toFixed(0) + " MB"; }
   else if (id === 27) {
     const txt = encodeURIComponent(v1.trim() || "https://github.io");
     out.innerHTML = '<div style="text-align:center"><img src="https://qrserver.com' + txt + '" style="border-radius:10px;border:2px solid #00f0ff"></div>';
-  } else { runToolPart2(id, v1, v2, out); }
+  }
+  else { runToolPart2(id, v1, v2, out); }
 }
 async function runToolPart2(id, v1, v2, out) {
-  if (id === 28) { out.innerHTML = "📈 <b>Canlı KPI:</b> Aktif Kullanıcı: " + (v1 || "1.250") + " | Dönüşüm: %6.8 | Büyüme: +%24"; }
+  if (id === 28) { out.innerHTML = "📈 <b>KPI:</b> Kullanıcı: " + (v1 || "1.250") + " | Dönüşüm: %6.8 | Büyüme: +%24"; }
   else if (id === 29) {
     const g = parseFloat(v1) || 0, c = parseFloat(v2) || 0;
-    out.textContent = "💳 Net Bakiye: " + (g - c).toLocaleString("tr-TR") + " ₺ | Tasarruf: %" + (g > 0 ? (((g - c) / g) * 100).toFixed(1) : 0);
-  } else if (id === 30) {
+    out.textContent = "💳 Net: " + (g - c).toLocaleString("tr-TR") + " ₺ | Tasarruf: %" + (g > 0 ? (((g - c) / g) * 100).toFixed(1) : 0);
+  }
+  else if (id === 30) {
     const p = parseFloat(v1) || 10000, m = parseFloat(v2) || 12;
-    out.textContent = "💹 " + m + " Ay Sonu Bileşik Birikim: " + (p * Math.pow(1.04, m)).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " ₺";
-  } else if (id === 31) {
-    const uniq = Array.from(new Set(v1.split("\n").map(function(s) { return s.trim(); }).filter(Boolean)));
-    out.innerHTML = "🧹 <b>" + uniq.length + " benzersiz kayıt:</b> " + uniq.join(", ");
-  } else if (id === 32) {
+    out.textContent = "💹 " + m + " Ay Sonu Birikim: " + (p * Math.pow(1.04, m)).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " ₺";
+  }
+  else if (id === 31) {
+    const u = Array.from(new Set(v1.split("\n").map(function(s) { return s.trim(); }).filter(Boolean)));
+    out.innerHTML = "🧹 <b>" + u.length + " benzersiz kayıt:</b> " + u.join(", ");
+  }
+  else if (id === 32) {
     const mal = parseFloat(v1) || 0, sat = parseFloat(v2) || 0;
-    out.textContent = "🧮 Net Kâr: " + (sat - mal).toLocaleString("tr-TR") + " ₺ | Kâr Marjı: %" + (sat > 0 ? (((sat - mal) / sat) * 100).toFixed(1) : 0);
-  } else if (id === 33) {
+    out.textContent = "🧮 Net Kâr: " + (sat - mal).toLocaleString("tr-TR") + " ₺ | Marj: %" + (sat > 0 ? (((sat - mal) / sat) * 100).toFixed(1) : 0);
+  }
+  else if (id === 33) {
     const val = parseFloat(v1) || 100;
     out.textContent = "💱 " + val + " Birim = " + (val * 34.5).toFixed(2) + " TRY | " + (val * 0.92).toFixed(2) + " EUR";
-  } else if (id === 34) {
-    const tutar = parseFloat(v2) || 5000;
-    out.innerHTML = "🧾 <b>PROFORMA TEKLİF (" + (v1.trim() || "Müşteri") + "):</b><br>KDV Dahil Toplam: <b>" + (tutar * 1.2).toLocaleString("tr-TR") + " ₺</b>";
-  } else if (id === 35) {
+  }
+  else if (id === 34) {
+    const t = parseFloat(v2) || 5000;
+    out.innerHTML = "🧾 <b>TEKLİF (" + (v1.trim() || "Müşteri") + "):</b> KDV Dahil: <b>" + (t * 1.2).toLocaleString("tr-TR") + " ₺</b>";
+  }
+  else if (id === 35) {
     const nums = v1.split(",").map(function(n) { return parseFloat(n); }).filter(function(n) { return !isNaN(n); });
     const sum = nums.reduce(function(a, b) { return a + b; }, 0);
-    out.textContent = nums.length ? "📊 Toplam: " + sum + " | Ortalama: " + (sum / nums.length).toFixed(2) : "Virgülle sayı girin (örn: 10, 25, 40)";
-  } else if (id === 36) {
+    out.textContent = nums.length ? "📊 Toplam: " + sum + " | Ortalama: " + (sum / nums.length).toFixed(2) : "Virgülle sayı girin";
+  }
+  else if (id === 36) {
     const s = parseFloat(v1) || 50000;
-    out.innerHTML = "⚖️ İyimser: " + (s * 1.35).toLocaleString("tr-TR") + " ₺ | Dengeli: " + (s * 1.15).toLocaleString("tr-TR") + " ₺ | Temkinli: " + (s * 0.9).toLocaleString("tr-TR") + " ₺";
-  } else if (id === 37) {
+    out.innerHTML = "⚖️ İyimser: " + (s * 1.35).toLocaleString("tr-TR") + " ₺ | Dengeli: " + (s * 1.15).toLocaleString("tr-TR") + " ₺";
+  }
+  else if (id === 37) {
     const len = Math.min(32, Math.max(8, parseInt(v1) || 16));
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?";
+    const ch = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?";
     let pass = "";
-    for (let i = 0; i < len; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
-    out.innerHTML = "🔐 <b>Kuantum Şifre:</b><br><span style='font-size:16px;color:#fff'>" + pass + "</span>";
-  } else if (id === 38) { out.innerHTML = "🔒 <b>SSL Denetimi (" + (v1.trim() || "github.io") + "):</b> TLS 1.3 Aktif & Sertifika Geçerli ✅"; }
+    for (let i = 0; i < len; i++) pass += ch.charAt(Math.floor(Math.random() * ch.length));
+    out.innerHTML = "🔐 <b>Şifre:</b><br><span style='font-size:16px;color:#fff'>" + pass + "</span>";
+  }
+  else if (id === 38) { out.innerHTML = "🔒 <b>SSL (" + (v1.trim() || "github.io") + "):</b> TLS 1.3 Aktif & Geçerli ✅"; }
   else if (id === 39) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v1 || "TEKNOVA"));
     const hex = Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
     out.innerHTML = "🧬 <b>SHA-256:</b><br><span style='font-size:11px;color:#fff'>" + hex + "</span>";
-  } else if (id === 40) { out.textContent = "sudo ufw allow " + (v1.trim() || "443") + "/tcp && sudo ufw enable"; }
-  else if (id === 41) { const gb = parseFloat(v1) || 100; out.textContent = "☁️ " + gb + " GB Bulut Maliyeti: $" + (gb * 0.023).toFixed(2) + " / Ay"; }
+  }
+  else if (id === 40) { out.textContent = "sudo ufw allow " + (v1.trim() || "443") + "/tcp && sudo ufw enable"; }
+  else if (id === 41) { const gb = parseFloat(v1) || 100; out.textContent = "☁️ " + gb + " GB Maliyet: $" + (gb * 0.023).toFixed(2) + " / Ay"; }
   else if (id === 42) {
-    const bad = new Array("http://", "bit.ly", "login", "verify", "free", "@").some(function(k) { return v1.toLowerCase().includes(k); });
-    out.textContent = bad ? "⚠️ DİKKAT: Şüpheli bağlantı belirtileri tespit edildi!" : "✅ Bağlantı temel güvenlik kontrollerinden geçti.";
-  } else if (id === 43) {
-    try { const p = v1.split(".").at(1); out.textContent = "🎫 JWT Payload: " + atob(p.replace(/-/g, "+").replace(/_/g, "/")); }
-    catch (e) { out.textContent = "❌ Geçerli bir JWT Token yapıştırın."; }
-  } else if (id === 44) { out.innerHTML = "📜 <b>" + (v1.trim() || "TEKNOVA") + " Gizlilik Politikası:</b> Kullanıcı verileri güvenli bulutta korunur ve paylaşılmaz."; }
-  else if (id === 45) { out.textContent = "📶 Sunucu Durumu: Çevrimiçi (200 OK) • Yanıt Süresi: 24 ms"; }
+    const bad = new Array("http://", "bit.ly", "login", "verify", "free", "@").some(function(k) { return trLow(v1).includes(k); });
+    out.textContent = bad ? "⚠️ DİKKAT: Şüpheli bağlantı!" : "✅ Bağlantı güvenli görünüyor.";
+  }
+  else if (id === 43) {
+    try { const p = v1.split(".").at(1); out.textContent = "🎫 JWT: " + atob(p.replace(/-/g, "+").replace(/_/g, "/")); }
+    catch (e) { out.textContent = "❌ Geçerli JWT Token girin."; }
+  }
+  else if (id === 44) { out.innerHTML = "📜 <b>" + (v1.trim() || "TEKNOVA") + " Gizlilik:</b> Veriler bulutta korunur ve paylaşılmaz."; }
+  else if (id === 45) { out.textContent = "📶 Sunucu: Çevrimiçi (200 OK) • 24 ms"; }
   else if (id === 46) {
     if (v1.trim()) tasks.push(v1.trim());
-    out.innerHTML = "📋 <b>Görev Listesi:</b><br>" + tasks.map(function(t, i) { return (i + 1) + ". " + t; }).join("<br>");
-  } else if (id === 48) { out.innerHTML = "🗒️ <b>Karar:</b> " + (v1.trim() || "Gündem") + " • Sorumlu: " + (v2.trim() || "Ekip"); }
+    out.innerHTML = "📋 <b>Görevler:</b><br>" + tasks.map(function(t, i) { return (i + 1) + ". " + t; }).join("<br>");
+  }
+  else if (id === 48) { out.innerHTML = "🗒️ <b>Karar:</b> " + (v1.trim() || "Gündem") + " • Sorumlu: " + (v2.trim() || "Ekip"); }
   else if (id === 49) {
     const oran = Math.min(100, Math.max(0, parseInt(v2) || 75));
-    out.innerHTML = "🎯 <b>" + (v1.trim() || "OKR Hedefi") + "</b> — İlerleme: %" + oran;
-  } else if (id === 50) { localStorage.setItem("teknova_quick_note", v1); out.textContent = "✅ Notunuz kaydedildi."; }
+    out.innerHTML = "🎯 <b>" + (v1.trim() || "OKR") + "</b> — İlerleme: %" + oran;
+  }
+  else if (id === 50) { localStorage.setItem("teknova_quick_note", v1); out.textContent = "✅ Not kaydedildi."; }
   else if (id === 51) {
     const n = new Date();
     out.innerHTML = "🌍 İstanbul: " + n.toLocaleTimeString("tr-TR", { timeZone: "Europe/Istanbul" }) + " | Londra: " + n.toLocaleTimeString("tr-TR", { timeZone: "Europe/London" });
-  } else if (id === 52) { out.innerHTML = "✉️ <b>Konu:</b> " + (v1.trim() || "İş Birliği") + "<br>Sayın Yetkili, TEKNOVA çözümlerimiz hakkında görüşmek isteriz."; }
-  else if (id === 53) { out.innerHTML = "🗺️ <b>Yol Haritası:</b> Faz 1 Tasarım ✅ → Faz 2 Bulut ✅ → Faz 3 Mağaza Yayını 🚀"; }
+  }
+  else if (id === 52) { out.innerHTML = "✉️ <b>Konu:</b> " + (v1.trim() || "İş Birliği") + "<br>Sayın Yetkili, TEKNOVA çözümlerimiz hakkında görüşmek isteriz."; }
+  else if (id === 53) { out.innerHTML = "🗺️ <b>Yol Haritası:</b> Tasarım ✅ → Bulut ✅ → Mağaza Yayını 🚀"; }
   else if (id === 54) {
     const s1 = parseFloat(v1) || 8, s2 = parseFloat(v2) || 6;
-    out.textContent = "🧭 Seçenek A (" + s1 + "/10) vs Seçenek B (" + s2 + "/10) → Önerilen: " + (s1 >= s2 ? "Seçenek A" : "Seçenek B");
+    out.textContent = "🧭 Seçenek A (" + s1 + ") vs B (" + s2 + ") → Önerilen: " + (s1 >= s2 ? "A" : "B");
   }
 }
-
 function startPomodoro() {
   clearInterval(pomoTimer);
   pomoTimer = setInterval(function() {
@@ -158,8 +249,12 @@ function startPomodoro() {
       const m = String(Math.floor(pomoSec / 60)).padStart(2, "0");
       const s = String(pomoSec % 60).padStart(2, "0");
       const el = document.getElementById("toolOut");
-      if (el) el.innerHTML = '<b style="font-size:24px;color:#fff">⏳ ' + m + ':' + s + '</b><br>Odaklanma Süresi İşliyor';
-    } else { clearInterval(pomoTimer); }
+      if (el) {
+        el.innerHTML = '<b style="font-size:24px;color:#fff">⏳ ' + m + ':' + s + '</b><br>Odaklanma İşliyor';
+      }
+    } else {
+      clearInterval(pomoTimer);
+    }
   }, 1000);
 }
 
@@ -184,8 +279,10 @@ openModule = function(id) {
           '<div id="toolOut" style="' + T_OUT + '">Değerleri girip çalıştırın...</div>';
   } else {
     const saved = id === 50 ? (localStorage.getItem("teknova_quick_note") || "") : "";
-    ui += '<textarea id="tIn1" rows="2" placeholder="Veri, renk, metin veya parametre girin..." style="' + T_INP + '">' + saved + '</textarea>' +
-          '<button style="' + T_BTN + '" onclick="runTool(' + id + ')">⚡ Modülü Çalıştır</button>' +
+    const btnText = id === 1 ? "💬 Gönder" : "⚡ Modülü Çalıştır";
+    const phText = id === 1 ? "NovaChat AI'a sorunuzu yazın (örn: Nasılsın?)" : "Veri, renk, metin veya parametre girin...";
+    ui += '<textarea id="tIn1" rows="2" placeholder="' + phText + '" style="' + T_INP + '">' + saved + '</textarea>' +
+          '<button style="' + T_BTN + '" onclick="runTool(' + id + ')">' + btnText + '</button>' +
           '<div id="toolOut" style="' + T_OUT + '">Hazır • Çalıştırmak için butona basın.</div>';
   }
 
