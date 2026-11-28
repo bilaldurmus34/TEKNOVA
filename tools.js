@@ -82,7 +82,7 @@ async function smartAI(q) {
       const txt = pageId && pages[pageId].extract;
 
       if (txt && !txt.includes("şu maddeler kastedilmiş olabilir")) {
-        const cumleler = txt.split(". ");
+                const cumleler = txt.split(/\. |\n+/).filter(Boolean);
         let ozet = cumleler.slice(0, 3).join(". ") + ".";
         if (s.includes("ne zaman") || s.includes("kaç yılında") || s.includes("nasıl") || s.includes("kim")) {
           const ilgili = cumleler.find(function(c) {
