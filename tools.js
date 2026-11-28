@@ -58,7 +58,11 @@ async function smartAI(q) {
         const pid = pages && Object.keys(pages).at(0);
         const txt = pid && pages[pid].extract;
         if (txt && !txt.includes("şu maddeler kastedilmiş olabilir") && !txt.includes("şu anlamlara gelebilir")) {
-          const oz = txt.split(/\. |\n+/).filter(function(c) { return c.length > 25 && !c.startsWith("=="); }).slice(0, 2).join(". ") + ".";
+                    const oz = txt.replace(/\b(I|II|III|IV|V|VI|VII|VIII|IX|X|Dr|Prof|No|[0-9]{1,3})\./g, "$1·")
+            .split(/\. |\n+/).map(function(c) { return c.replace(/·/g, ".").trim(); })
+            .filter(function(c) { return c.length > 25 && !c.startsWith("=="); })
+            .slice(0, 3).join(". ") + ".";
+
           return "🌐 " + title + ":\n" + oz;
         }
       }
