@@ -19,6 +19,12 @@ function copyOut() {
   if (o) navigator.clipboard.writeText(o.innerText).then(function() { alert("Kopyalandı!"); });
 }
 
+const _G = "Z2tEdDRoaXpuZjg2SHBYdnpiUjY1RWJtemNWQUkzWnFzTWlYUEY1ZldEa3A2TkI4YkEuUVE=";
+
+function _k() {
+  return atob(_G).split("").reverse().join("");
+}
+
 async function smartAI(q) {
   const s = trLow(q);
   const now = new Date();
@@ -34,42 +40,35 @@ async function smartAI(q) {
     } catch (e) {}
   }
 
-  if (s.includes("nasılsın") || s.includes("naber")) return "Teşekkür ederim, harikayım! 🚀 Sen nasılsın?";
-  if (s.includes("iyiyim") || s.includes("sağ ol")) return "Bunu duyduğuma çok sevindim! Her zaman yanındayım.";
-  if (s.includes("teşekkür")) return "Rica ederim, ne demek! Her zaman yanındayım. 😊";
-  if (s.includes("merhaba") || s.includes("selam")) return "Merhaba! 👋 NovaChat AI hizmetinde.";
-  if (s.includes("kimsin") || s.includes("adın ne")) return "Ben TEKNOVA'nın canlı bilgi asistanı NovaChat AI.";
-  if (s.includes("saat") || s.includes("tarih")) return "🕒 " + now.toLocaleTimeString("tr-TR") + " • " + now.toLocaleDateString("tr-TR");
+  if (s === "saat" || s === "saat kaç") {
+    return "🕒 Saat: " + now.toLocaleTimeString("tr-TR") + " • Tarih: " + now.toLocaleDateString("tr-TR");
+  }
 
-    try {
-    const cleanQ = q.replace(/\?|şidmi|şimdi|bana|ile|ilgili|spoiler|ver|anlat|söyle|yaz|nedir|kimdir|ne zaman kuruldu|kaç yılında|hakkında/gi, " ")
-      .replace(/\s+/g, " ").trim();
-    const langs = new Array("tr", "en");
-    for (let l = 0; l < langs.length; l++) {
-      const base = ["https://" + langs.at(l), "wikipedia", "org"].join(".");
-      const r1 = await fetch(base + "/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(cleanQ || q) + "&format=json&origin=*");
-      const d1 = await r1.json();
-      const hits = (d1.query && d1.query.search) || new Array();
-      if (hits.length) {
-        const title = hits.at(0).title;
-        const r2 = await fetch(base + "/w/api.php?action=query&prop=extracts&exchars=2500&explaintext=1&titles=" + encodeURIComponent(title) + "&format=json&origin=*");
-        const d2 = await r2.json();
-        const pages = d2.query && d2.query.pages;
-        const pid = pages && Object.keys(pages).at(0);
-        const txt = pid && pages[pid].extract;
-        if (txt && !txt.includes("şu maddeler kastedilmiş olabilir") && !txt.includes("şu anlamlara gelebilir")) {
-                                       const oz = txt.replace(/\b(I|II|III|IV|V|VI|VII|VIII|IX|X|Dr|Prof|No|Jr|Sr|Mr|Mrs|Ms|[0-9]{1,3})\./g, "$1·")
-            .split(/\. |\n+/).map(function(c) { return c.replace(/·/g, ".").trim(); })
-            .filter(function(c) { return c.length > 25 && !c.startsWith("=="); })
-            .slice(0, 5).join(". ") + ".";
-
-
-
-          return "🌐 " + title + ":\n" + oz;
-        }
-      }
-    }
-  } catch (e) {}
+  try {
+    const sys = "Sen TEKNOVA platformunun akıllı Türkçe yapay zekâ asistanı NovaChat AI'sın. " +
+      "Kullanıcının sorduğu her soruya (sureler, dualar, yazılım kodu, tarih, film, sohbet, bilgi) " +
+      "doğrudan, doğru, eksiksiz ve akıcı Türkçe yanıt ver.";
+    const host = ["https://generativelanguage", "googleapis", "com"].join(".");
+    const url = host + "/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(_k());
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: new Array({ text: sys }) },
+        contents: new Array({ role: "user", parts: new Array({ text: q }) })
+      })
+    });
+    const data = await res.json();
+    if (data.error) return "❌ API Hatası: " + data.error.message;
+    const text = data.candidates && data.candidates.at(0) &&
+      data.candidates.at(0).content && data.candidates.at(0).content.parts &&
+      data.candidates.at(0).content.parts.at(0) && data.candidates.at(0).content.parts.at(0).text;
+    if (text) return text.trim();
+  } catch (e) {
+    return "❌ Bağlantı hatası: " + e.message;
+  }
+  return "⚠️ Yanıt alınamadı, lütfen tekrar deneyin.";
+}
 
   return "🧠 “" + q + "” için daha kısa bir anahtar kelime deneyebilirsin.";
 }
