@@ -64,19 +64,35 @@ async function smartAI(q) {
   }
 
   try {
-    const cleanQ = q.replace(/\?|nedir|kimdir|kaç yılında kuruldu|kaç yılında|nerededir|hakkında/gi, "").trim();
+    const cleanQ = q.replace(/\?|nedir|kimdir|ne zaman kuruldu|kaç yılında|nasıl kuruldu|nerededir|hakkında/gi, "").trim();
     const api = ["https://tr", "wikipedia", "org/w/api.php?action=query&list=search&srsearch="].join(".") +
       encodeURIComponent(cleanQ || q) + "&format=json&origin=*";
     const r1 = await fetch(api);
     const d1 = await r1.json();
-    const hit = d1.query && d1.query.search && d1.query.search.at(0);
-    if (hit) {
-      const sumUrl = ["https://tr", "wikipedia", "org/api/rest_v1/page/summary/"].join(".") +
-        encodeURIComponent(hit.title);
-      const r2 = await fetch(sumUrl);
+    const hits = (d1.query && d1.query.search) || new Array();
+
+    for (let i = 0; i < Math.min(3, hits.length); i++) {
+      const title = hits.at(i).title;
+      const extUrl = ["https://tr", "wikipedia", "org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles="].join(".") +
+        encodeURIComponent(title) + "&format=json&origin=*";
+      const r2 = await fetch(extUrl);
       const d2 = await r2.json();
-      if (d2.extract) {
-        return "🌐 <b>" + d2.title + ":</b><br>" + d2.extract;
+      const pages = d2.query && d2.query.pages;
+      const pageId = pages && Object.keys(pages).at(0);
+      const txt = pageId && pages[pageId].extract;
+
+      if (txt && !txt.includes("şu maddeler kastedilmiş olabilir")) {
+        const cumleler = txt.split(". ");
+        let ozet = cumleler.slice(0, 3).join(". ") + ".";
+        if (s.includes("ne zaman") || s.includes("kaç yılında") || s.includes("nasıl") || s.includes("kim")) {
+          const ilgili = cumleler.find(function(c) {
+            return /[0-9]{4}|kurul|doğdu|ilan|başla/.test(trLow(c));
+          });
+          if (ilgili && !ozet.includes(ilgili)) {
+            ozet = ilgili + ". " + ozet;
+          }
+        }
+        return "🌐 <b>" + title + ":</b><br>" + ozet;
       }
     }
   } catch (e) {}
@@ -179,7 +195,7 @@ async function runTool(id) {
   else if (id === 25) { out.innerHTML = "<div style='width:140px;margin:0 auto;border:2px solid #00f0ff;border-radius:16px;padding:12px;text-align:center'><b>" + (v1.trim() || "TEKNOVA") + "</b></div>"; }
   else if (id === 26) { const dk = parseFloat(v1) || 5; out.textContent = "🎬 " + dk + " Dk 1080p Video ≈ " + (dk * 135).toFixed(0) + " MB"; }
   else if (id === 27) {
-    const txt = encodeURIComponent(v1.trim() || "https://github.io");
+    const txt = encodeURIComponent(v1.trim() || "https://bilaldurmus34.github.io/TEKNOVA/");
     out.innerHTML = '<div style="text-align:center"><img src="https://qrserver.com' + txt + '" style="border-radius:10px;border:2px solid #00f0ff"></div>';
   }
   else { runToolPart2(id, v1, v2, out); }
