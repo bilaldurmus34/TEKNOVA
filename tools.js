@@ -28,36 +28,60 @@ function copyOut() {
 function smartAI(q) {
   const s = trLow(q);
   const now = new Date();
+  const expr = q.replace(/x/gi, "*").replace(/÷/g, "/")
+    .replace(/,/g, ".").replace(/[^0-9+\-*/().%\s]/g, "").trim();
+
+  if (/[0-9]/.test(expr) && /[+\-*/%]/.test(expr)) {
+    try {
+      const clean = expr.replace(/([0-9.]+)\s*%/g, "($1/100)");
+      const res = Function('"use strict";return (' + clean + ')')();
+      if (typeof res === "number" && isFinite(res)) {
+        return "🧮 <b>Matematik Hesabı:</b><br><code>" + expr +
+          "</code> = <b style='font-size:16px;color:#fff'>" +
+          Number(res.toFixed(4)).toLocaleString("tr-TR") + "</b>";
+      }
+    } catch (e) {}
+  }
+
+  const gk = new Array(
+    new Array(new Array("türkiye", "başkent"), "🇹🇷 Türkiye'nin başkenti <b>Ankara</b>'dır (13 Ekim 1923)."),
+    new Array(new Array("atatürk", "cumhuriyet"), "🇹🇷 Türkiye Cumhuriyeti <b>29 Ekim 1923</b>'te ilan edilmiştir."),
+    new Array(new Array("en büyük", "gezegen"), "🪐 Güneş Sistemi'ndeki en büyük gezegen <b>Jüpiter</b>'dir."),
+    new Array(new Array("ışık hızı"), "⚡ Işığın boşluktaki hızı saniyede <b>299.792 km</b>'dir."),
+    new Array(new Array("en yüksek", "dağ"), "🏔️ Dünyanın en yüksek dağı <b>Everest</b> (8.848 m), Türkiye'nin <b>Ağrı Dağı</b>'dır (5.137 m)."),
+    new Array(new Array("su", "kaynama"), "💧 Saf su deniz seviyesinde <b>100 °C</b>'de kaynar, <b>0 °C</b>'de donar."),
+    new Array(new Array("dünya", "kıta"), "🌍 Dünyada <b>7 kıta</b> vardır: Asya, Afrika, K. Amerika, G. Amerika, Antarktika, Avrupa, Okyanusya.")
+  );
+  for (let i = 0; i < gk.length; i++) {
+    const keys = gk.at(i).at(0);
+    if (keys.every(function(k) { return s.includes(k); })) return gk.at(i).at(1);
+  }
+
   if (s.includes("nasılsın") || s.includes("naber") || s.includes("ne haber")) {
-    return "Teşekkür ederim, harikayım! 🚀 Tüm TEKNOVA sistemleri %100 " +
-      "performansla çalışıyor. Sen nasılsın? Bugün hangi modülde çalışalım?";
+    return "Teşekkür ederim, harikayım! 🚀 Tüm sistemler %100 performansla " +
+      "çalışıyor. Sen nasılsın? Matematik veya genel kültür sorabilirsin!";
   }
   if (s.includes("iyiyim") || s.includes("sağ ol") || s.includes("teşekkür")) {
-    return "Bunu duyduğuma çok sevindim! Her zaman yanındayım. Kod, finans, " +
-      "tasarım veya güvenlik — hangi konuda destek istersin?";
+    return "Bunu duyduğuma çok sevindim! Her zaman yanındayım. Hangi konuda destek istersin?";
   }
   if (s.includes("merhaba") || s.includes("selam") || s.includes("günaydın")) {
-    return "Merhaba! 👋 TEKNOVA NovaChat AI hizmetinde. Bana her konuda " +
-      "soru sorabilir veya analiz isteyebilirsin.";
+    return "Merhaba! 👋 NovaChat AI hizmetinde. Matematik, genel kültür veya iş fikirleri sorabilirsin.";
   }
   if (s.includes("kimsin") || s.includes("adın ne")) {
-    return "Ben TEKNOVA'nın yerleşik yapay zekâ asistanı NovaChat AI. " +
-      "54 dijital modülle entegre çalışarak işlerini hızlandırırım.";
+    return "Ben TEKNOVA'nın yapay zekâ asistanı NovaChat AI. 54 modülle entegre çalışırım.";
   }
   if (s.includes("saat") || s.includes("tarih")) {
-    return "🕒 Şu an saat <b>" + now.toLocaleTimeString("tr-TR") +
-      "</b>, tarih: <b>" + now.toLocaleDateString("tr-TR") + "</b>.";
+    return "🕒 Saat: <b>" + now.toLocaleTimeString("tr-TR") +
+      "</b> • Tarih: <b>" + now.toLocaleDateString("tr-TR") + "</b>.";
   }
-  if (s.includes("kod") || s.includes("html") || s.includes("site")) {
-    return "💻 <b>Yazılım Önerisi:</b> Temiz HTML5 + Modüler CSS + JS + " +
-      "Firestore bulut altyapısı ile hızlı ve güvenli projeler kurabilirsin.";
+  if (s.includes("fıkra") || s.includes("espri") || s.includes("şaka")) {
+    return "😄 Yazılımcı esprisi: Yazılımcılar neden karanlık tema kullanır? Çünkü ışık böcekleri (bug'ları) çeker!";
   }
-  if (s.includes("para") || s.includes("iş") || s.includes("gelir")) {
-    return "💡 <b>Gelir Stratejisi:</b> Ücretsiz temel araçlarla kullanıcı " +
-      "kazan, Pro modüllerle abonelik oluştur, KPI paneliyle büyümeyi ölç.";
+  if (s.includes("motive") || s.includes("söz") || s.includes("tavsiye")) {
+    return "✨ <b>Günün Sözü:</b> “Büyük işler bir anda değil, her gün atılan kararlı küçük adımlarla inşa edilir.”";
   }
   return "🧠 <b>NovaChat AI Yanıtı:</b><br>“" + q + "” konusu için:<br>" +
-    "• <b>1. Adım:</b> Hedefi netleştirip küçük adımlara böl.<br>" +
+    "• <b>1. Adım:</b> Hedefi netleştirip küçük parçalara böl.<br>" +
     "• <b>2. Adım:</b> İlgili TEKNOVA modülüyle hızlı sonuç üret.<br>" +
     "• <b>3. Adım:</b> Çıktıyı bulut notlarına kaydet.";
 }
@@ -97,7 +121,7 @@ async function runTool(id) {
     }).join("");
     out.scrollTop = out.scrollHeight;
   }
-  else if (id === 2) { out.innerHTML = "⚙️ <b>Akış Aktif:</b> " + (v1 || "Tetikleyici") + " → " + (v2 || "Aksiyon"); }
+  else if (id === 2) { out.innerHTML = "⚙️ <b>Akış:</b> " + (v1 || "Tetikleyici") + " → " + (v2 || "Aksiyon"); }
   else if (id === 3) {
     const w = v1.trim().split(/\s+/).filter(Boolean);
     const oz = v1.split(".").slice(0, 2).join(".") + (v1.includes(".") ? "." : "");
@@ -241,6 +265,7 @@ async function runToolPart2(id, v1, v2, out) {
     out.textContent = "🧭 Seçenek A (" + s1 + ") vs B (" + s2 + ") → Önerilen: " + (s1 >= s2 ? "A" : "B");
   }
 }
+
 function startPomodoro() {
   clearInterval(pomoTimer);
   pomoTimer = setInterval(function() {
@@ -249,12 +274,8 @@ function startPomodoro() {
       const m = String(Math.floor(pomoSec / 60)).padStart(2, "0");
       const s = String(pomoSec % 60).padStart(2, "0");
       const el = document.getElementById("toolOut");
-      if (el) {
-        el.innerHTML = '<b style="font-size:24px;color:#fff">⏳ ' + m + ':' + s + '</b><br>Odaklanma İşliyor';
-      }
-    } else {
-      clearInterval(pomoTimer);
-    }
+      if (el) el.innerHTML = '<b style="font-size:24px;color:#fff">⏳ ' + m + ':' + s + '</b><br>Odaklanma İşliyor';
+    } else { clearInterval(pomoTimer); }
   }, 1000);
 }
 
@@ -280,7 +301,7 @@ openModule = function(id) {
   } else {
     const saved = id === 50 ? (localStorage.getItem("teknova_quick_note") || "") : "";
     const btnText = id === 1 ? "💬 Gönder" : "⚡ Modülü Çalıştır";
-    const phText = id === 1 ? "NovaChat AI'a sorunuzu yazın (örn: Nasılsın?)" : "Veri, renk, metin veya parametre girin...";
+    const phText = id === 1 ? "Soru, matematik (125*48) veya genel kültür yazın..." : "Veri, renk, metin veya parametre girin...";
     ui += '<textarea id="tIn1" rows="2" placeholder="' + phText + '" style="' + T_INP + '">' + saved + '</textarea>' +
           '<button style="' + T_BTN + '" onclick="runTool(' + id + ')">' + btnText + '</button>' +
           '<div id="toolOut" style="' + T_OUT + '">Hazır • Çalıştırmak için butona basın.</div>';
