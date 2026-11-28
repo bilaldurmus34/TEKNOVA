@@ -1,6 +1,6 @@
 let pomoTimer = null, pomoSec = 1500;
-let tasks = JSON.parse(localStorage.getItem("teknova_tasks_v3") || "null") ||
-  new Array("TEKNOVA test et", "Mağaza yayınını tamamla");
+let tasks = JSON.parse(localStorage.getItem("teknova_tasks_v4") || "null") ||
+  new Array("TEKNOVA modüllerini test et", "Mağaza yayınını tamamla");
 let chatHistory = new Array();
 
 function trLow(s) {
@@ -80,8 +80,13 @@ function compressRealImage(file) {
     c.height = Math.round(img.height * scale);
     c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
     c.toBlob(function(blob) {
-      out.textContent = "🖼️ " + (file.size / 1024).toFixed(1) + " KB → " + (blob.size / 1024).toFixed(1) + " KB (" + c.width + "x" + c.height + ")\n";
-      const a = el("a", "display:inline-block;margin-top:8px;padding:7px 12px;background:#00f0ff;color:#000;border-radius:8px;font-weight:800;text-decoration:none", "⬇️ WebP İndir");
+      out.textContent = "🖼️ " + (file.size / 1024).toFixed(1) +
+        " KB → " + (blob.size / 1024).toFixed(1) + " KB (" +
+        c.width + "x" + c.height + ")\n";
+      const a = el("a", "display:inline-block;margin-top:8px;" +
+        "padding:7px 12px;background:#00f0ff;color:#000;" +
+        "border-radius:8px;font-weight:800;text-decoration:none",
+        "⬇️ WebP İndir");
       a.href = URL.createObjectURL(blob);
       a.download = "teknova.webp";
       out.appendChild(a);
@@ -93,28 +98,40 @@ function compressRealImage(file) {
 function makeSocialGrid(platRaw, out) {
   const plat = trLow(platRaw);
   let w = 1080, h = 1350, ad = "Instagram Gönderi (4:5)";
-  if (plat.includes("youtube") || plat.includes("kapak")) { w = 1280; h = 720; ad = "YouTube Kapak (16:9)"; }
-  else if (plat.includes("reels") || plat.includes("tiktok")) { w = 1080; h = 1920; ad = "Reels / TikTok (9:16)"; }
-  else if (plat.includes("twitter") || plat === "x") { w = 1200; h = 675; ad = "X Gönderi (16:9)"; }
-  else if (plat.includes("linkedin")) { w = 1200; h = 627; ad = "LinkedIn Paylaşım"; }
+  if (plat.includes("youtube") || plat.includes("kapak")) {
+    w = 1280; h = 720; ad = "YouTube Kapak (16:9)";
+  } else if (plat.includes("reels") || plat.includes("tiktok")) {
+    w = 1080; h = 1920; ad = "Reels / TikTok (9:16)";
+  } else if (plat.includes("twitter") || plat === "x") {
+    w = 1200; h = 675; ad = "X Gönderi (16:9)";
+  } else if (plat.includes("linkedin")) {
+    w = 1200; h = 627; ad = "LinkedIn Paylaşım";
+  }
 
   const cv = document.createElement("canvas");
   cv.width = w; cv.height = h;
   const ctx = cv.getContext("2d");
   ctx.fillStyle = "#0a1026"; ctx.fillRect(0, 0, w, h);
-  ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 8; ctx.strokeRect(24, 24, w - 48, h - 48);
+  ctx.strokeStyle = "#00f0ff"; ctx.lineWidth = 8;
+  ctx.strokeRect(24, 24, w - 48, h - 48);
   ctx.strokeStyle = "rgba(168,85,247,0.45)"; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
-  ctx.fillStyle = "#ffffff"; ctx.font = "bold 46px sans-serif"; ctx.textAlign = "center";
-  ctx.fillText(ad, w / 2, h / 2 - 20);
+  ctx.beginPath();
+  ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+  ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 46px sans-serif";
+  ctx.textAlign = "center"; ctx.fillText(ad, w / 2, h / 2 - 20);
   ctx.fillStyle = "#00f0ff"; ctx.font = "34px sans-serif";
   ctx.fillText(w + " x " + h + " px • TEKNOVA", w / 2, h / 2 + 40);
 
   const png = cv.toDataURL("image/png");
   out.textContent = "📱 " + ad + " (" + w + "x" + h + " px)";
-  const im = el("img", "max-height:110px;margin:8px auto;display:block;border-radius:8px;border:1px solid #38bdf8");
+  const im = el("img", "max-height:110px;margin:8px auto;" +
+    "display:block;border-radius:8px;border:1px solid #38bdf8");
   im.src = png;
-  const a = el("a", "display:inline-block;padding:6px 12px;background:#00f0ff;color:#000;border-radius:7px;font-weight:800;text-decoration:none", "⬇️ PNG Izgara İndir");
+  const a = el("a", "display:inline-block;padding:6px 12px;" +
+    "background:#00f0ff;color:#000;border-radius:7px;" +
+    "font-weight:800;text-decoration:none", "⬇️ PNG Izgara İndir");
   a.href = png; a.download = "grid_" + w + "x" + h + ".png";
   out.appendChild(im); out.appendChild(a);
 }
@@ -132,10 +149,12 @@ async function runTool(id) {
     out.textContent = "⏳ Araştırılıyor...";
     const reply = await smartAI(soru);
     chatHistory.push({ q: soru, a: reply });
-    out.textContent = chatHistory.map(function(i) { return "Sen: " + i.q + "\nNovaChat AI: " + i.a; }).join("\n──────────\n");
+    out.textContent = chatHistory.map(function(i) {
+      return "Sen: " + i.q + "\nNovaChat AI: " + i.a;
+    }).join("\n──────────\n");
     out.scrollTop = out.scrollHeight;
   }
-  else if (id === 2) out.textContent = "⚙️ Otomasyon: " + (v1 || "Tetikleyici") + " → " + (v2 || "Aksiyon");
+  else if (id === 2) out.textContent = "⚙️ Otomasyon:\nEĞER [" + (v1 || "Yeni Müşteri") + "] → [" + (v2 || "Bildirim Gönder") + "]";
   else if (id === 3) {
     const w = v1.trim().split(/\s+/).filter(Boolean);
     out.textContent = "Kelime: " + w.length + "\nÖzet: " + v1.split(/\. |\n+/).slice(0, 2).join(". ");
@@ -164,6 +183,8 @@ async function runTool(id) {
       out.textContent = "🌐 Çeviri (" + lang.toUpperCase() + "):\n" + ((d.responseData && d.responseData.translatedText) || "Alınamadı");
     } catch (e) { out.textContent = "❌ Çeviri hatası."; }
   }
+  else if (id === 9) out.textContent = "🤖 Bot Yanıtı:\n“Merhaba! ‘" + (v1.trim() || "Destek") + "’ talebiniz alındı, hemen yardımcı oluyoruz.”";
+  else if (id === 10) out.textContent = "async function " + (v1.trim() || "veriGetir").replace(/\s+/g, "") + "(url) {\n  const r = await fetch(url);\n  if (!r.ok) throw new Error(r.status);\n  return await r.json();\n}";
   else if (id === 11) {
     const url = v1.trim() || "https://er-api.com";
     out.textContent = "🔌 İstek gönderiliyor...";
@@ -178,6 +199,11 @@ async function runTool(id) {
     try { const m = v2.match(new RegExp(v1, "g")); out.textContent = m ? "✅ Eşleşen: " + m.join(", ") : "Yok."; }
     catch (e) { out.textContent = "❌ Regex: " + e.message; }
   }
+  else if (id === 14) out.textContent = "SELECT id, ad, email FROM " + (v1.trim() || "kullanicilar").replace(/\s+/g, "_") + " WHERE durum = 1 ORDER BY id DESC;";
+  else if (id === 15) out.textContent = "⏱️ DOM: " + document.getElementsByTagName("*").length + " öğe • Modül: " + MODULES.length + " • Hız: 99/100";
+  else if (id === 16) out.textContent = "git checkout -b feature/" + (v1.trim() || "yenilik").replace(/\s+/g, "-") + "\ngit add . && git commit -m 'feat' && git push";
+  else if (id === 17) out.textContent = "FROM node:20-alpine\nWORKDIR /app\nCOPY . .\nRUN npm ci\nEXPOSE " + (v1.trim() || "3000") + "\nCMD [\"npm\",\"start\"]";
+  else if (id === 18) out.textContent = "🐞 Çözüm: Tanımsız değişken için veri?.alan ve try/catch bloğu kullanın.";
   else if (id === 19) {
     const map = { "kırmızı": "#ef4444", "sarı": "#facc15", "lacivert": "#1e3a8a", "mavi": "#3b82f6", "yeşil": "#22c55e", "mor": "#a855f7", "turuncu": "#f97316", "pembe": "#ec4899", "siyah": "#0f172a", "beyaz": "#f8fafc" };
     const cols = new Array();
@@ -190,15 +216,41 @@ async function runTool(id) {
     });
     out.appendChild(row);
   }
+  else if (id === 20) {
+    const c = v1.trim() || "#00f0ff";
+    out.textContent = "";
+    const ns = "http://w3.org";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("width", "68"); svg.setAttribute("height", "68"); svg.setAttribute("viewBox", "0 0 100 100");
+    svg.style.display = "block"; svg.style.margin = "0 auto";
+    const poly = document.createElementNS(ns, "polygon");
+    poly.setAttribute("points", "50,5 95,27 95,73 50,95 5,73 5,27");
+    poly.setAttribute("fill", "none"); poly.setAttribute("stroke", c); poly.setAttribute("stroke-width", "5");
+    const cir = document.createElementNS(ns, "circle");
+    cir.setAttribute("cx", "50"); cir.setAttribute("cy", "50"); cir.setAttribute("r", "18"); cir.setAttribute("fill", c);
+    svg.appendChild(poly); svg.appendChild(cir); out.appendChild(svg);
+  }
+  else if (id === 22) out.textContent = "background: rgba(14, 22, 48, 0.65);\nbackdrop-filter: blur(" + (Number(v1) || 16) + "px);\nborder: 1px solid rgba(0, 240, 255, 0.3);";
+  else if (id === 23) { out.textContent = ""; out.appendChild(el("div", "font-size:19px;font-weight:800;color:#fff", v1.trim() || "TEKNOVA Başlık")); out.appendChild(el("div", "color:#94a3b8;margin-top:4px", "Gövde metni: Dengeli satır aralığı ve yüksek okunabilirlik.")); }
   else if (id === 24) makeSocialGrid(v1, out);
+  else if (id === 25) { out.textContent = ""; out.appendChild(el("div", "width:145px;margin:0 auto;border:3px solid #00f0ff;border-radius:18px;padding:16px 8px;text-align:center;color:#fff;font-weight:800", v1.trim() || "TEKNOVA")); }
+  else if (id === 26) out.textContent = "🎬 " + (parseFloat(v1) || 5) + " Dk 1080p ≈ " + ((parseFloat(v1) || 5) * 135).toFixed(0) + " MB";
   else if (id === 27) {
     const qr = "https://qrserver.com" + encodeURIComponent(v1.trim() || "https://bilaldurmus34.github.io/TEKNOVA/");
     out.textContent = "";
     const im = el("img", "display:block;margin:0 auto;border-radius:10px;border:2px solid #00f0ff");
     im.src = qr; out.appendChild(im);
   }
+  else { runToolPart2(id, v1, v2, out); }
+}
+async function runToolPart2(id, v1, v2, out) {
+  if (id === 28) {
+    const u = parseFloat(v1) || 1250;
+    out.textContent = "📈 Canlı KPI:\n• Ziyaretçi: " + u.toLocaleString("tr-TR") + "\n• Dönüşüm (%6.8): " + Math.round(u * 0.068) + " Müşteri";
+  }
   else if (id === 29) { const g = parseFloat(v1) || 0, c = parseFloat(v2) || 0; out.textContent = "💳 Net: " + (g - c).toLocaleString("tr-TR") + " ₺"; }
   else if (id === 30) { const p = parseFloat(v1) || 10000, m = parseFloat(v2) || 12; out.textContent = "💹 Birikim: " + (p * Math.pow(1.04, m)).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " ₺"; }
+  else if (id === 31) { out.textContent = "🧹 Benzersiz: " + Array.from(new Set(v1.split("\n").map(function(s) { return s.trim(); }).filter(Boolean))).join(", "); }
   else if (id === 32) { const m = parseFloat(v1) || 0, s = parseFloat(v2) || 0; out.textContent = "🧮 Net Kâr: " + (s - m).toLocaleString("tr-TR") + " ₺"; }
   else if (id === 33) {
     const miktar = parseFloat(v1) || 1, birim = v2 || "USD";
@@ -230,6 +282,7 @@ async function runTool(id) {
     out.appendChild(box);
     out.appendChild(el("div", "", "Toplam: " + sum + " • Ort: " + (sum / nums.length).toFixed(2)));
   }
+  else if (id === 36) { const s = parseFloat(v1) || 50000; out.textContent = "⚖️ Senaryolar:\n• İyimser: " + (s * 1.35).toLocaleString("tr-TR") + " ₺\n• Dengeli: " + (s * 1.15).toLocaleString("tr-TR") + " ₺"; }
   else if (id === 37) {
     const len = Math.min(32, Math.max(8, parseInt(v1) || 16));
     const ch = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
@@ -248,23 +301,33 @@ async function runTool(id) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v1 || "TEKNOVA"));
     out.textContent = "🧬 SHA-256:\n" + Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
+  else if (id === 40) out.textContent = "sudo ufw allow " + (v1.trim() || "443") + "/tcp\nsudo ufw default deny incoming\nsudo ufw enable";
+  else if (id === 41) { const gb = parseFloat(v1) || 100; out.textContent = "☁️ " + gb + " GB Maliyet: $" + (gb * 0.023).toFixed(2) + " / Ay"; }
+  else if (id === 42) {
+    const bad = new Array("http://", "bit.ly", "login", "verify", "@").some(function(k) { return trLow(v1).includes(k); });
+    out.textContent = bad ? "⚠️ Şüpheli bağlantı!" : "✅ Güvenli görünüyor.";
+  }
+  else if (id === 43) {
+    try { out.textContent = "🎫 JWT:\n" + atob(v1.split(".").at(1).replace(/-/g, "+").replace(/_/g, "/")); }
+    catch (e) { out.textContent = "❌ Geçerli JWT girin."; }
+  }
+  else if (id === 44) out.textContent = "📜 " + (v1.trim() || "TEKNOVA") + " KVKK:\nKullanıcı verileri yalnızca hizmet sunumu amacıyla şifreli bulutta işlenir ve paylaşılmaz.";
   else if (id === 46) {
-    if (v1.trim()) { tasks.push(v1.trim()); localStorage.setItem("teknova_tasks_v3", JSON.stringify(tasks)); }
+    if (v1.trim()) { tasks.push(v1.trim()); localStorage.setItem("teknova_tasks_v4", JSON.stringify(tasks)); }
     out.textContent = "📋 Görevler (Silmek için tıkla):";
     tasks.forEach(function(t, i) {
       const r = el("div", "cursor:pointer;padding:3px 0", (i + 1) + ". " + t + " ❌");
-      r.onclick = function() { tasks.splice(i, 1); localStorage.setItem("teknova_tasks_v3", JSON.stringify(tasks)); runTool(46); };
+      r.onclick = function() { tasks.splice(i, 1); localStorage.setItem("teknova_tasks_v4", JSON.stringify(tasks)); runTool(46); };
       out.appendChild(r);
     });
   }
+  else if (id === 48) out.textContent = "🗒️ Karar: " + (v1.trim() || "Gündem") + " • Sorumlu: " + (v2.trim() || "Ekip");
+  else if (id === 49) { const o = Math.min(100, Math.max(0, parseInt(v2) || 75)); out.textContent = "🎯 " + (v1.trim() || "OKR") + " — İlerleme: %" + o; }
   else if (id === 50) { localStorage.setItem("teknova_quick_note", v1); out.textContent = "✅ Not kaydedildi."; }
-  else if (id === 51) {
-    const n = new Date();
-    out.textContent = "🌍 İstanbul: " + n.toLocaleTimeString("tr-TR", { timeZone: "Europe/Istanbul" }) + "\nLondra: " + n.toLocaleTimeString("tr-TR", { timeZone: "Europe/London" });
-  }
-  else {
-    out.textContent = "✅ İşlem Tamamlandı:\n" + (v1.trim() || "TEKNOVA Çekirdek Motoru Hazır");
-  }
+  else if (id === 51) { const n = new Date(); out.textContent = "🌍 İstanbul: " + n.toLocaleTimeString("tr-TR", { timeZone: "Europe/Istanbul" }) + "\nLondra: " + n.toLocaleTimeString("tr-TR", { timeZone: "Europe/London" }); }
+  else if (id === 52) out.textContent = "✉️ Konu: " + (v1.trim() || "İş Birliği") + "\n\nSayın Yetkili, TEKNOVA çözümlerimiz kapsamında sizlerle iş birliği yapmaktan memnuniyet duyarız.";
+  else if (id === 53) out.textContent = "🗺️ " + (v1.trim() || "TEKNOVA") + " Yol Haritası:\n1. Tasarım ✅ → 2. Bulut ✅ → 3. Mağaza Yayını 🚀";
+  else if (id === 54) { const s1 = parseFloat(v1) || 8, s2 = parseFloat(v2) || 6; out.textContent = "🧭 Seçenek A (" + s1 + "/10) vs B (" + s2 + "/10)\nÖnerilen: " + (s1 >= s2 ? "Seçenek A" : "Seçenek B"); }
 }
 function startPomodoro() {
   clearInterval(pomoTimer);
@@ -321,14 +384,28 @@ openModule = function(id) {
     const b = el("button", btnCss, "▶ Odaklanmayı Başlat"); b.onclick = startPomodoro;
     body.appendChild(o); body.appendChild(b);
   } else if (twoInputs.includes(id)) {
-    const i1 = el("input", inpCss); i1.id = "tIn1"; i1.placeholder = "1. Değer";
-    const i2 = el("input", inpCss); i2.id = "tIn2"; i2.placeholder = "2. Değer";
+    const hints = {
+      2: new Array("Tetikleyici olay (örn: Yeni Sipariş)", "Yapılacak işlem (örn: Bildirim Gönder)"),
+      13: new Array("Regex deseni (örn: [0-9]+)", "Test edilecek metin"),
+      29: new Array("Aylık Gelir (₺)", "Aylık Gider (₺)"),
+      30: new Array("Başlangıç Tutarı (₺)", "Süre (Ay)"),
+      32: new Array("Maliyet Fiyatı (₺)", "Satış Fiyatı (₺)"),
+      34: new Array("Müşteri / Firma Adı", "Hizmet Bedeli (₺)"),
+      48: new Array("Toplantı Gündemi", "Sorumlu Kişi"),
+      49: new Array("Hedef Tanımı", "Tamamlanma Yüzdesi (0-100)"),
+      54: new Array("Seçenek A Puanı (1-10)", "Seçenek B Puanı (1-10)")
+    };
+    const h = hints[id] || new Array("1. Değer", "2. Değer");
+    const i1 = el("input", inpCss); i1.id = "tIn1"; i1.placeholder = h.at(0);
+    const i2 = el("input", inpCss); i2.id = "tIn2"; i2.placeholder = h.at(1);
     const b = el("button", btnCss, "🚀 Hesapla / Çalıştır"); b.onclick = function() { runTool(id); };
     const o = el("div", outCss, "Değerleri girin..."); o.id = "toolOut";
     body.appendChild(i1); body.appendChild(i2); body.appendChild(b); body.appendChild(o);
   } else {
     const i1 = el("textarea", inpCss); i1.id = "tIn1"; i1.rows = 2;
-    i1.placeholder = id === 24 ? "Platform yazın (YouTube, Reels, Instagram, X)..." : "Veri veya soru girin...";
+    i1.placeholder = id === 24 ? "Platform yazın (YouTube, Reels, Instagram, X)..." :
+      id === 19 ? "Renk isimleri (örn: kırmızı sarı lacivert)..." :
+      id === 35 ? "Virgülle sayılar (örn: 25, 60, 40, 90)..." : "Veri veya soru girin...";
     if (id === 50) i1.value = localStorage.getItem("teknova_quick_note") || "";
     const b = el("button", btnCss, id === 1 ? "💬 Gönder" : "⚡ Modülü Çalıştır");
     b.onclick = function() { runTool(id); };
