@@ -3,7 +3,7 @@ const T_INP = 'width:100%;padding:9px;margin:5px 0;border-radius:9px;' +
 const T_OUT = 'margin-top:10px;padding:11px;border-radius:10px;' +
   'background:#040712;border:1px solid #a855f7;color:#00f0ff;' +
   'font-size:13px;word-break:break-word;min-height:44px;' +
-  'line-height:1.5;max-height:230px;overflow-y:auto';
+  'line-height:1.5;max-height:240px;overflow-y:auto';
 const T_BTN = 'margin-top:8px;padding:9px 14px;border:none;border-radius:9px;' +
   'background:linear-gradient(90deg,#00f0ff,#a855f7);color:#030712;' +
   'font-weight:800;font-size:12.5px;cursor:pointer;width:100%';
@@ -82,9 +82,12 @@ async function smartAI(q) {
       const txt = pageId && pages[pageId].extract;
 
       if (txt && !txt.includes("şu maddeler kastedilmiş olabilir")) {
-        const cumleler = txt.split(/\. |\n+/).filter(function(c) {
-          return c.length > 25 && !c.startsWith("==");
-        });
+        const cumleler = txt
+          .replace(/\b(I|II|III|IV|V|VI|VII|VIII|IX|X|Dr|Prof|Vb|Vs|St|No|[0-9]{1,2})\./g, "$1·")
+          .split(/\. |\n+/)
+          .map(function(c) { return c.replace(/·/g, ".").trim(); })
+          .filter(function(c) { return c.length > 25 && !c.startsWith("=="); });
+
         let ozet = cumleler.slice(0, 2).join(". ") + ".";
         if (s.includes("ne zaman") || s.includes("kaç yılında") || s.includes("nasıl") || s.includes("kim")) {
           const ilgili = cumleler.slice(1).find(function(c) {
