@@ -3,7 +3,7 @@ const T_INP = 'width:100%;padding:9px;margin:5px 0;border-radius:9px;' +
 const T_OUT = 'margin-top:10px;padding:11px;border-radius:10px;' +
   'background:#040712;border:1px solid #a855f7;color:#00f0ff;' +
   'font-size:13px;word-break:break-word;min-height:44px;' +
-  'line-height:1.5;max-height:220px;overflow-y:auto';
+  'line-height:1.5;max-height:230px;overflow-y:auto';
 const T_BTN = 'margin-top:8px;padding:9px 14px;border:none;border-radius:9px;' +
   'background:linear-gradient(90deg,#00f0ff,#a855f7);color:#030712;' +
   'font-weight:800;font-size:12.5px;cursor:pointer;width:100%';
@@ -25,7 +25,7 @@ function copyOut() {
   }
 }
 
-function smartAI(q) {
+async function smartAI(q) {
   const s = trLow(q);
   const now = new Date();
   const expr = q.replace(/x/gi, "*").replace(/÷/g, "/")
@@ -43,47 +43,45 @@ function smartAI(q) {
     } catch (e) {}
   }
 
-  const gk = new Array(
-    new Array(new Array("türkiye", "başkent"), "🇹🇷 Türkiye'nin başkenti <b>Ankara</b>'dır (13 Ekim 1923)."),
-    new Array(new Array("atatürk", "cumhuriyet"), "🇹🇷 Türkiye Cumhuriyeti <b>29 Ekim 1923</b>'te ilan edilmiştir."),
-    new Array(new Array("en büyük", "gezegen"), "🪐 Güneş Sistemi'ndeki en büyük gezegen <b>Jüpiter</b>'dir."),
-    new Array(new Array("ışık hızı"), "⚡ Işığın boşluktaki hızı saniyede <b>299.792 km</b>'dir."),
-    new Array(new Array("en yüksek", "dağ"), "🏔️ Dünyanın en yüksek dağı <b>Everest</b> (8.848 m), Türkiye'nin <b>Ağrı Dağı</b>'dır (5.137 m)."),
-    new Array(new Array("su", "kaynama"), "💧 Saf su deniz seviyesinde <b>100 °C</b>'de kaynar, <b>0 °C</b>'de donar."),
-    new Array(new Array("dünya", "kıta"), "🌍 Dünyada <b>7 kıta</b> vardır: Asya, Afrika, K. Amerika, G. Amerika, Antarktika, Avrupa, Okyanusya.")
-  );
-  for (let i = 0; i < gk.length; i++) {
-    const keys = gk.at(i).at(0);
-    if (keys.every(function(k) { return s.includes(k); })) return gk.at(i).at(1);
-  }
-
-  if (s.includes("nasılsın") || s.includes("naber") || s.includes("ne haber")) {
-    return "Teşekkür ederim, harikayım! 🚀 Tüm sistemler %100 performansla " +
-      "çalışıyor. Sen nasılsın? Matematik veya genel kültür sorabilirsin!";
+  if (s.includes("nasılsın") || s.includes("naber")) {
+    return "Teşekkür ederim, harikayım! 🚀 Sen nasılsın? Bana her konuda soru sorabilirsin.";
   }
   if (s.includes("iyiyim") || s.includes("sağ ol") || s.includes("teşekkür")) {
-    return "Bunu duyduğuma çok sevindim! Her zaman yanındayım. Hangi konuda destek istersin?";
+    return "Bunu duyduğuma çok sevindim! Her zaman yanındayım.";
   }
   if (s.includes("merhaba") || s.includes("selam") || s.includes("günaydın")) {
-    return "Merhaba! 👋 NovaChat AI hizmetinde. Matematik, genel kültür veya iş fikirleri sorabilirsin.";
+    return "Merhaba! 👋 NovaChat AI hizmetinde. Merak ettiğin her şeyi sorabilirsin.";
   }
   if (s.includes("kimsin") || s.includes("adın ne")) {
-    return "Ben TEKNOVA'nın yapay zekâ asistanı NovaChat AI. 54 modülle entegre çalışırım.";
+    return "Ben TEKNOVA'nın canlı bilgi ve yapay zekâ asistanı NovaChat AI.";
   }
   if (s.includes("saat") || s.includes("tarih")) {
     return "🕒 Saat: <b>" + now.toLocaleTimeString("tr-TR") +
       "</b> • Tarih: <b>" + now.toLocaleDateString("tr-TR") + "</b>.";
   }
-  if (s.includes("fıkra") || s.includes("espri") || s.includes("şaka")) {
-    return "😄 Yazılımcı esprisi: Yazılımcılar neden karanlık tema kullanır? Çünkü ışık böcekleri (bug'ları) çeker!";
+  if (s.includes("espri") || s.includes("fıkra")) {
+    return "😄 Yazılımcılar neden karanlık tema kullanır? Çünkü ışık böcekleri (bug'ları) çeker!";
   }
-  if (s.includes("motive") || s.includes("söz") || s.includes("tavsiye")) {
-    return "✨ <b>Günün Sözü:</b> “Büyük işler bir anda değil, her gün atılan kararlı küçük adımlarla inşa edilir.”";
-  }
-  return "🧠 <b>NovaChat AI Yanıtı:</b><br>“" + q + "” konusu için:<br>" +
-    "• <b>1. Adım:</b> Hedefi netleştirip küçük parçalara böl.<br>" +
-    "• <b>2. Adım:</b> İlgili TEKNOVA modülüyle hızlı sonuç üret.<br>" +
-    "• <b>3. Adım:</b> Çıktıyı bulut notlarına kaydet.";
+
+  try {
+    const cleanQ = q.replace(/\?|nedir|kimdir|kaç yılında kuruldu|kaç yılında|nerededir|hakkında/gi, "").trim();
+    const api = ["https://tr", "wikipedia", "org/w/api.php?action=query&list=search&srsearch="].join(".") +
+      encodeURIComponent(cleanQ || q) + "&format=json&origin=*";
+    const r1 = await fetch(api);
+    const d1 = await r1.json();
+    const hit = d1.query && d1.query.search && d1.query.search.at(0);
+    if (hit) {
+      const sumUrl = ["https://tr", "wikipedia", "org/api/rest_v1/page/summary/"].join(".") +
+        encodeURIComponent(hit.title);
+      const r2 = await fetch(sumUrl);
+      const d2 = await r2.json();
+      if (d2.extract) {
+        return "🌐 <b>" + d2.title + ":</b><br>" + d2.extract;
+      }
+    }
+  } catch (e) {}
+
+  return "🧠 <b>NovaChat AI:</b> “" + q + "” konusu için daha kısa bir anahtar kelime deneyebilirsin.";
 }
 function parseColorWords(txt) {
   const map = {
@@ -111,9 +109,11 @@ async function runTool(id) {
 
   if (id === 1) {
     if (!v1.trim()) { out.textContent = "Lütfen bir mesaj yazın."; return; }
-    const reply = smartAI(v1.trim());
-    chatHistory.push({ q: v1.trim(), a: reply });
+    const soru = v1.trim();
     if (inp1) inp1.value = "";
+    out.innerHTML = "⏳ <i>NovaChat AI araştırıyor...</i>";
+    const reply = await smartAI(soru);
+    chatHistory.push({ q: soru, a: reply });
     out.innerHTML = chatHistory.map(function(item) {
       return '<div style="margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.08)">' +
         '<div style="color:#fff"><b>Sen:</b> ' + item.q + '</div>' +
@@ -301,7 +301,7 @@ openModule = function(id) {
   } else {
     const saved = id === 50 ? (localStorage.getItem("teknova_quick_note") || "") : "";
     const btnText = id === 1 ? "💬 Gönder" : "⚡ Modülü Çalıştır";
-    const phText = id === 1 ? "Soru, matematik (125*48) veya genel kültür yazın..." : "Veri, renk, metin veya parametre girin...";
+    const phText = id === 1 ? "Herhangi bir soru, kişi, takım, tarih veya matematik yazın..." : "Veri, renk, metin veya parametre girin...";
     ui += '<textarea id="tIn1" rows="2" placeholder="' + phText + '" style="' + T_INP + '">' + saved + '</textarea>' +
           '<button style="' + T_BTN + '" onclick="runTool(' + id + ')">' + btnText + '</button>' +
           '<div id="toolOut" style="' + T_OUT + '">Hazır • Çalıştırmak için butona basın.</div>';
