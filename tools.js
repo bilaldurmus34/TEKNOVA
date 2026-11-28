@@ -35,7 +35,8 @@ async function smartAI(q) {
   }
 
   if (s.includes("nasılsın") || s.includes("naber")) return "Teşekkür ederim, harikayım! 🚀 Sen nasılsın?";
-    if (s.includes("iyiyim") || s.includes("sağ ol") || s.includes("teşekkür")) return "Rica ederim, ne demek! Her zaman yanındayım. 😊";
+  if (s.includes("iyiyim") || s.includes("sağ ol")) return "Bunu duyduğuma çok sevindim! Her zaman yanındayım.";
+  if (s.includes("teşekkür")) return "Rica ederim, ne demek! Her zaman yanındayım. 😊";
   if (s.includes("merhaba") || s.includes("selam")) return "Merhaba! 👋 NovaChat AI hizmetinde.";
   if (s.includes("kimsin") || s.includes("adın ne")) return "Ben TEKNOVA'nın canlı bilgi asistanı NovaChat AI.";
   if (s.includes("saat") || s.includes("tarih")) return "🕒 " + now.toLocaleTimeString("tr-TR") + " • " + now.toLocaleDateString("tr-TR");
@@ -54,7 +55,7 @@ async function smartAI(q) {
       const pages = d2.query && d2.query.pages;
       const pid = pages && Object.keys(pages).at(0);
       const txt = pid && pages[pid].extract;
-            if (txt && !txt.includes("şu maddeler kastedilmiş olabilir") && !txt.includes("şu anlamlara gelebilir")) {
+      if (txt && !txt.includes("şu maddeler kastedilmiş olabilir") && !txt.includes("şu anlamlara gelebilir")) {
         const cum = txt.replace(/\b(I|II|III|IV|V|VI|VII|VIII|IX|X|Dr|Prof|No|[0-9]{1,2})\./g, "$1·")
           .split(/\. |\n+/).map(function(c) { return c.replace(/·/g, ".").trim(); })
           .filter(function(c) { return c.length > 25 && !c.startsWith("=="); });
@@ -199,11 +200,25 @@ async function runTool(id) {
     try { const m = v2.match(new RegExp(v1, "g")); out.textContent = m ? "✅ Eşleşen: " + m.join(", ") : "Yok."; }
     catch (e) { out.textContent = "❌ Regex: " + e.message; }
   }
-  else if (id === 14) out.textContent = "SELECT id, ad, email FROM " + (v1.trim() || "kullanicilar").replace(/\s+/g, "_") + " WHERE durum = 1 ORDER BY id DESC;";
-  else if (id === 15) out.textContent = "⏱️ DOM: " + document.getElementsByTagName("*").length + " öğe • Modül: " + MODULES.length + " • Hız: 99/100";
+  else if (id === 14) {
+    const t = (v1.trim() || "kullanicilar").replace(/\s+/g, "_");
+    out.textContent = "CREATE INDEX idx_" + t + "_durum ON " + t + "(durum);\nSELECT id, ad, email FROM " + t + " WHERE durum = 1 ORDER BY id DESC;";
+  }
+  else if (id === 15) {
+    let site = v1.trim() || location.href;
+    if (!site.startsWith("http")) site = "https://" + site;
+    out.textContent = "⏱️ " + site + " analiz ediliyor...";
+    const t0 = performance.now();
+    try {
+      await fetch(site, { mode: "no-cors", cache: "no-store" });
+      const ms = Math.max(15, Math.round(performance.now() - t0));
+      const skor = ms < 150 ? 98 : ms < 350 ? 91 : ms < 700 ? 82 : 68;
+      out.textContent = "⏱️ Hedef: " + site + "\n• Sunucu Yanıtı: " + ms + " ms\n• Performans Puanı: " + skor + "/100";
+    } catch (e) { out.textContent = "❌ Siteye erişilemedi: " + site; }
+  }
   else if (id === 16) out.textContent = "git checkout -b feature/" + (v1.trim() || "yenilik").replace(/\s+/g, "-") + "\ngit add . && git commit -m 'feat' && git push";
-  else if (id === 17) out.textContent = "FROM node:20-alpine\nWORKDIR /app\nCOPY . .\nRUN npm ci\nEXPOSE " + (v1.trim() || "3000") + "\nCMD [\"npm\",\"start\"]";
-  else if (id === 18) out.textContent = "🐞 Çözüm: Tanımsız değişken için veri?.alan ve try/catch bloğu kullanın.";
+  else if (id === 17) out.textContent = "FROM node:20-alpine\nWORKDIR /app\nCOPY . .\nRUN npm ci\nEXPOSE " + (parseInt(v1) || 3000) + "\nCMD [\"npm\",\"start\"]";
+  else if (id === 18) out.textContent = "🐞 Çözüm: Tanımsız nesne için veri?.alan (Optional Chaining) ve try/catch bloğu kullanın.";
   else if (id === 19) {
     const map = { "kırmızı": "#ef4444", "sarı": "#facc15", "lacivert": "#1e3a8a", "mavi": "#3b82f6", "yeşil": "#22c55e", "mor": "#a855f7", "turuncu": "#f97316", "pembe": "#ec4899", "siyah": "#0f172a", "beyaz": "#f8fafc" };
     const cols = new Array();
@@ -246,7 +261,8 @@ async function runTool(id) {
 async function runToolPart2(id, v1, v2, out) {
   if (id === 28) {
     const u = parseFloat(v1) || 1250;
-    out.textContent = "📈 Canlı KPI:\n• Ziyaretçi: " + u.toLocaleString("tr-TR") + "\n• Dönüşüm (%6.8): " + Math.round(u * 0.068) + " Müşteri";
+    const don = Math.round(u * 0.068);
+    out.textContent = "📈 Canlı KPI:\n• Ziyaretçi: " + u.toLocaleString("tr-TR") + "\n• Dönüşüm (%6.8): " + don + " Müşteri\n• Tahmini Gelir: " + (don * 450).toLocaleString("tr-TR") + " ₺";
   }
   else if (id === 29) { const g = parseFloat(v1) || 0, c = parseFloat(v2) || 0; out.textContent = "💳 Net: " + (g - c).toLocaleString("tr-TR") + " ₺"; }
   else if (id === 30) { const p = parseFloat(v1) || 10000, m = parseFloat(v2) || 12; out.textContent = "💹 Birikim: " + (p * Math.pow(1.04, m)).toLocaleString("tr-TR", { maximumFractionDigits: 2 }) + " ₺"; }
@@ -301,7 +317,7 @@ async function runToolPart2(id, v1, v2, out) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v1 || "TEKNOVA"));
     out.textContent = "🧬 SHA-256:\n" + Array.from(new Uint8Array(buf)).map(function(b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
-  else if (id === 40) out.textContent = "sudo ufw allow " + (v1.trim() || "443") + "/tcp\nsudo ufw default deny incoming\nsudo ufw enable";
+  else if (id === 40) out.textContent = "sudo ufw allow " + (parseInt(v1) || 443) + "/tcp\nsudo ufw default deny incoming\nsudo ufw enable";
   else if (id === 41) { const gb = parseFloat(v1) || 100; out.textContent = "☁️ " + gb + " GB Maliyet: $" + (gb * 0.023).toFixed(2) + " / Ay"; }
   else if (id === 42) {
     const bad = new Array("http://", "bit.ly", "login", "verify", "@").some(function(k) { return trLow(v1).includes(k); });
@@ -403,7 +419,8 @@ openModule = function(id) {
     body.appendChild(i1); body.appendChild(i2); body.appendChild(b); body.appendChild(o);
   } else {
     const i1 = el("textarea", inpCss); i1.id = "tIn1"; i1.rows = 2;
-    i1.placeholder = id === 24 ? "Platform yazın (YouTube, Reels, Instagram, X)..." :
+    i1.placeholder = id === 15 ? "Test edilecek web adresi (örn: bilaldurmus34.github.io/TEKNOVA/)" :
+      id === 24 ? "Platform yazın (YouTube, Reels, Instagram, X)..." :
       id === 19 ? "Renk isimleri (örn: kırmızı sarı lacivert)..." :
       id === 35 ? "Virgülle sayılar (örn: 25, 60, 40, 90)..." : "Veri veya soru girin...";
     if (id === 50) i1.value = localStorage.getItem("teknova_quick_note") || "";
