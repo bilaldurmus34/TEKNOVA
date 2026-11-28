@@ -65,14 +65,11 @@ async function smartAI(q) {
     const host = [
       "https://generativelanguage", "googleapis", "com"
     ].join(".");
-        const url = host + "/v1beta/models/gemini-flash-latest:generateContent?key=" + encodeURIComponent(_k());
+    const url = host + "/v1beta/models/gemini-flash-latest:" +
+      "generateContent?key=" + encodeURIComponent(_k());
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-
-        "Content-Type": "application/json",
-        "X-goog-api-key": _k()
-      },
       body: JSON.stringify({
         systemInstruction: { parts: new Array({ text: sys }) },
         contents: new Array({
@@ -94,6 +91,7 @@ async function smartAI(q) {
   }
   return "⚠️ Yanıt alınamadı, lütfen tekrar deneyin.";
 }
+
 function compressRealImage(file) {
   const out = document.getElementById("toolOut");
   if (!file) return;
