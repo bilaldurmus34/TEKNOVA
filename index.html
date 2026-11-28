@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TEKNOVA • Yeni Nesil Dijital Ekosistem</title>
+  <link rel="icon" type="image/jpeg" href="icon.jpg">
+  <style>
+    :root {
+      --bg-main: #050814;
+      --glass-bg: rgba(14, 22, 48, 0.68);
+      --glass-border: rgba(56, 189, 248, 0.25);
+      --neon-blue: #00f0ff;
+      --neon-purple: #a855f7;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --sidebar-w: 265px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background: radial-gradient(circle at 15% 10%, #111b44 0%, #070b1e 45%, #03050c 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+    }
+    .ambient-glow {
+      position: fixed; width: 450px; height: 450px; border-radius: 50%;
+      filter: blur(130px); z-index: -1; pointer-events: none; opacity: 0.35;
+    }
+    .glow-1 { top: -120px; left: -100px; background: var(--neon-blue); }
+    .glow-2 { bottom: -140px; right: -100px; background: var(--neon-purple); }
+    .sidebar {
+      width: var(--sidebar-w); background: rgba(8, 13, 32, 0.88);
+      backdrop-filter: blur(18px); border-right: 1px solid var(--glass-border);
+      display: flex; flex-direction: column; position: fixed;
+      top: 0; bottom: 0; left: 0; z-index: 100; transition: transform 0.3s ease;
+    }
+    .brand-box {
+      padding: 20px; display: flex; align-items: center; gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px; object-fit: cover;
+      border: 1.5px solid var(--neon-blue); box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
+    }
+    .brand-title h2 {
+      font-size: 20px; font-weight: 800; letter-spacing: 1.5px;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand-title span { font-size: 10.5px; color: var(--text-muted); }
+    .nav-scroll { flex: 1; overflow-y: auto; padding: 14px 12px; }
+    .nav-label {
+      font-size: 11px; text-transform: uppercase; color: var(--text-muted);
+      letter-spacing: 1px; padding: 10px 12px 6px; font-weight: 700;
+    }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 13px; margin-bottom: 4px; border-radius: 12px;
+      color: #cbd5e1; cursor: pointer; font-size: 13px; font-weight: 500;
+      transition: 0.2s; border: 1px solid transparent;
+    }
+    .nav-item:hover { background: rgba(0, 240, 255, 0.08); color: #fff; }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.16), rgba(168, 85, 247, 0.16));
+      border-color: rgba(0, 240, 255, 0.4); color: #fff;
+    }
+    .nav-item-left { display: flex; align-items: center; gap: 9px; }
+    .nav-badge {
+      font-size: 11px; padding: 2px 7px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08); color: var(--neon-blue); font-weight: 700;
+    }
+    .sidebar-footer { padding: 14px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
+    .sys-status {
+      background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: 12px; padding: 9px 12px; font-size: 12px;
+      display: flex; align-items: center; gap: 8px; color: #6ee7b7;
+    }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981; }
+    .main-wrapper { flex: 1; margin-left: var(--sidebar-w); display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 70px; padding: 0 22px; background: rgba(8, 13, 32, 0.75);
+      backdrop-filter: blur(16px); border-bottom: 1px solid var(--glass-border);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; position: sticky; top: 0; z-index: 90;
+    }
+    .mobile-toggle {
+      display: none; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--glass-border);
+      color: #fff; width: 40px; height: 40px; border-radius: 10px; font-size: 20px; cursor: pointer;
+    }
+    .search-box { flex: 1; max-width: 500px; position: relative; }
+    .search-box input {
+      width: 100%; padding: 10px 16px 10px 40px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 240, 255, 0.25);
+      color: #fff; font-size: 13.5px; outline: none;
+    }
+    .search-box input:focus { border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(0, 240, 255, 0.2); }
+    .search-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--neon-blue); }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 11px; background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1); color: #e2e8f0; font-size: 16px;
+      cursor: pointer; position: relative; display: flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:hover { border-color: var(--neon-blue); color: var(--neon-blue); }
+    .notif-dot { position: absolute; top: 7px; right: 8px; width: 7px; height: 7px; border-radius: 50%; background: var(--neon-purple); }
+    .profile-chip {
+      display: flex; align-items: center; gap: 9px; padding: 5px 12px 5px 6px;
+      border-radius: 13px; background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(168, 85, 247, 0.35); cursor: pointer;
+    }
+    .profile-avatar {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #030712; font-size: 12.5px;
+    }
+    .profile-meta b { font-size: 12px; display: block; }
+    .profile-meta small { font-size: 10px; color: var(--neon-blue); }
+    .content-area { padding: 22px; max-width: 1440px; width: 100%; margin: 0 auto; }
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(14, 24, 56, 0.85), rgba(30, 18, 62, 0.85));
+      backdrop-filter: blur(16px); border: 1px solid rgba(0, 240, 255, 0.3);
+      border-radius: 20px; padding: 22px 26px; display: flex;
+      justify-content: space-between; align-items: center; gap: 18px;
+      margin-bottom: 22px; flex-wrap: wrap;
+    }
+    .hero-text h1 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .hero-text h1 span { color: var(--neon-blue); }
+    .hero-text p { color: var(--text-muted); font-size: 13.5px; max-width: 600px; }
+    .clock-widget {
+      background: rgba(5, 8, 20, 0.65); border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 15px; padding: 12px 20px; text-align: right; min-width: 200px;
+    }
+    .live-time { font-size: 26px; font-weight: 800; color: var(--neon-blue); font-variant-numeric: tabular-nums; }
+    .live-date { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
+    .section-title { font-size: 15.5px; font-weight: 700; margin-bottom: 12px; }
+    .fav-strip { display: flex; gap: 9px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 22px; }
+    .fav-pill {
+      display: flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 11px;
+      background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(168, 85, 247, 0.35);
+      color: #f8fafc; font-size: 12.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+    .fav-pill:hover { border-color: var(--neon-blue); background: rgba(0, 240, 255, 0.12); }
+    .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .cat-tab {
+      padding: 8px 14px; border-radius: 10px; background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.09); color: var(--text-muted);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .cat-tab.active {
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.2), rgba(168, 85, 247, 0.25));
+      border-color: var(--neon-blue); color: #fff;
+    }
+    .modules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 15px; }
+    .module-card {
+      background: var(--glass-bg); backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border); border-radius: 17px; padding: 17px;
+      cursor: pointer; transition: 0.22s; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .module-card:hover { transform: translateY(-4px); border-color: var(--neon-blue); box-shadow: 0 10px 26px rgba(0, 240, 255, 0.16); }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 11px; }
+    .mod-icon {
+      width: 42px; height: 42px; border-radius: 11px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(168, 85, 247, 0.22));
+      border: 1px solid rgba(0, 240, 255, 0.3); display: flex; align-items: center; justify-content: center; font-size: 19px;
+    }
+    .fav-btn { background: transparent; border: none; color: #64748b; font-size: 18px; cursor: pointer; }
+    .fav-btn.active { color: #fbbf24; }
+    .module-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 5px; color: #f8fafc; }
+    .module-card p { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; margin-bottom: 13px; }
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.06); font-size: 11px;
+    }
+    .cat-tag { color: var(--neon-blue); font-weight: 600; }
+    .launch-text { color: var(--neon-purple); font-weight: 700; }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(2, 5, 15, 0.85);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 200;
+    }
+    .modal-window {
+      background: #0b122b; border: 1.5px solid var(--neon-blue); border-radius: 20px;
+      width: 100%; max-width: 520px; padding: 22px; box-shadow: 0 0 38px rgba(0, 240, 255, 0.22);
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .modal-head h3 { font-size: 17px; color: var(--neon-blue); }
+    .close-btn { background: rgba(255, 255, 255, 0.08); border: none; color: #fff; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; }
+    .demo-box { margin-top: 13px; padding: 13px; border-radius: 12px; background: rgba(5, 8, 20, 0.7); border: 1px dashed rgba(168, 85, 247, 0.45); }
+    .action-primary {
+      margin-top: 15px; width: 100%; padding: 11px; border: none; border-radius: 11px;
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+      color: #030712; font-weight: 800; font-size: 13.5px; cursor: pointer;
+    }
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 95; }
+    @media (max-width: 920px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.show { display: block; }
+      .main-wrapper { margin-left: 0; }
+      .mobile-toggle { display: flex; align-items: center; justify-content: center; }
+      .profile-meta { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-box">
+      <img src="icon.jpg" alt="TEKNOVA Logo" class="brand-logo" onerror="this.style.display='none'">
+      <div class="brand-title">
+        <h2>TEKNOVA</h2>
+        <span>DİJİTAL İNOVASYON ÜSSÜ</span>
+      </div>
+    </div>
+
+    <div class="nav-scroll">
+      <div class="nav-label">Genel Bakış</div>
+      <div class="nav-item active" data-cat="Tümü" onclick="selectCategory('Tümü', this)">
+        <div class="nav-item-left"><span>💠</span> Tüm Modüller</div>
+        <span class="nav-badge">54</span>
+      </div>
+      <div class="nav-item" data-cat="Favoriler" onclick="selectCategory('Favoriler', this)">
+        <div class="nav-item-left"><span>⭐</span> Favorilerim</div>
+        <span class="nav-badge" id="favCountBadge">4</span>
+      </div>
+
+      <div class="nav-label">6 Ana Modül Kategorisi</div>
+      <div class="nav-item" data-cat="Yapay Zekâ & Otomasyon" onclick="selectCategory('Yapay Zekâ & Otomasyon', this)">
+        <div class="nav-item-left"><span>🤖</span> Yapay Zekâ & Otomasyon</div>
+        <span class="nav-badge">9</span>
+      </div>
+      <div class="nav-item" data-cat="Yazılım & Geliştirici" onclick="selectCategory('Yazılım & Geliştirici', this)">
+        <div class="nav-item-left"><span>💻</span> Yazılım & Geliştirici</div>
+        <span class="nav-badge">9</span>
+      </div>
+      <div class="nav-item" data-cat="Tasarım & Medya Stüdyo" onclick="selectCategory('Tasarım & Medya Stüdyo', this)">
+        <div class="nav-item-left"><span>🎨</span> Tasarım & Medya Stüdyo</div>
+        <span class="nav-badge">9</span>
+      </div>
+      <div class="nav-item" data-cat="Veri Analitiği & Finans" onclick="selectCategory('Veri Analitiği & Finans', this)">
+        <div class="nav-item-left"><span>📊</span> Veri Analitiği & Finans</div>
+        <span class="nav-badge">9</span>
+      </div>
+      <div class="nav-item" data-cat="Siber Güvenlik & Bulut" onclick="selectCategory('Siber Güvenlik & Bulut', this)">
+        <div class="nav-item-left"><span>🛡️</span> Siber Güvenlik & Bulut</div>
+        <span class="nav-badge">9</span>
+      </div>
+      <div class="nav-item" data-cat="Üretkenlik & İş Yönetimi" onclick="selectCategory('Üretkenlik & İş Yönetimi', this)">
+        <div class="nav-item-left"><span>🚀</span> Üretkenlik & İş Yönetimi</div>
+        <span class="nav-badge">9</span>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="sys-status">
+        <div class="pulse-dot"></div>
+        <span>Çekirdek Sistemler Çevrimiçi</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <button class="mobile-toggle" onclick="toggleSidebar()">☰</button>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="54 modül, araç veya kategori içinde ara..." oninput="renderModules()">
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" title="Bildirimler" onclick="openSystemModal('🔔 Sistem Bildirimleri', 'Tüm TEKNOVA modülleri v1.0 sürümüyle çevrimiçi ve aktif.')">
+          🔔<span class="notif-dot"></span>
+        </button>
+        <button class="icon-btn" title="Ayarlar" onclick="openSystemModal('⚙️ Platform Ayarları', 'Tema: Futuristik Koyu • Dil: Türkçe • Yerel Favori Kaydı: Aktif')">
+          ⚙️
+        </button>
+        <div class="profile-chip" onclick="openSystemModal('👤 Kullanıcı Profili', 'Hesap: TEKNOVA Yönetici • Yetki: Tam Erişim (54 Modül)')">
+          <div class="profile-avatar">TK</div>
+          <div class="profile-meta">
+            <b>Yönetici Hesabı</b>
+            <small>TEKNOVA Pro</small>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <section class="hero-banner">
+        <div class="hero-text">
+          <h1>Hoş Geldiniz, <span>TEKNOVA</span> Komuta Merkezi</h1>
+          <p>6 ana kategori altında toplanan 54 dijital araç ile yapay zekâ, yazılım, tasarım, veri analitiği ve siber güvenlik süreçlerinizi tek ekrandan yönetin.</p>
+        </div>
+        <div class="clock-widget">
+          <div class="live-time" id="liveClock">00:00:00</div>
+          <div class="live-date" id="liveDate">Yükleniyor...</div>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-title">⚡ Favoriler & Hızlı Erişim</div>
+        <div class="fav-strip" id="favStrip"></div>
+      </section>
+
+      <section>
+        <div class="section-title" id="gridHeading">💠 Tüm Modüller (54)</div>
+        <div class="cat-tabs">
+          <button class="cat-tab active" onclick="selectCategory('Tümü')">Tümü (54)</button>
+          <button class="cat-tab" onclick="selectCategory('Yapay Zekâ & Otomasyon')">🤖 Yapay Zekâ & Otomasyon</button>
+          <button class="cat-tab" onclick="selectCategory('Yazılım & Geliştirici')">💻 Yazılım & Geliştirici</button>
+          <button class="cat-tab" onclick="selectCategory('Tasarım & Medya Stüdyo')">🎨 Tasarım & Medya Stüdyo</button>
+          <button class="cat-tab" onclick="selectCategory('Veri Analitiği & Finans')">📊 Veri Analitiği & Finans</button>
+          <button class="cat-tab" onclick="selectCategory('Siber Güvenlik & Bulut')">🛡️ Siber Güvenlik & Bulut</button>
+          <button class="cat-tab" onclick="selectCategory('Üretkenlik & İş Yönetimi')">🚀 Üretkenlik & İş Yönetimi</button>
+        </div>
+        <div class="modules-grid" id="modulesGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="moduleModal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-window">
+      <div class="modal-head">
+        <h3 id="modalTitle">Modül</h3>
+        <button class="close-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <script>
+    const MODULES = [
+      { id: 1, name: "NovaChat AI Asistan", cat: "Yapay Zekâ & Otomasyon", icon: "🧠", desc: "Çok dilli akıllı sohbet, analiz ve içerik üretim motoru." },
+      { id: 2, name: "Otomatik İş Akışı Stüdyosu", cat: "Yapay Zekâ & Otomasyon", icon: "⚙️", desc: "Tekrarlayan dijital görevleri tetikleyicilerle otomatikleştirin." },
+      { id: 3, name: "Akıllı Metin Özetleyici", cat: "Yapay Zekâ & Otomasyon", icon: "📝", desc: "Uzun rapor ve belgeleri saniyeler içinde ana hatlara dönüştürür." },
+      { id: 4, name: "Ses Sentez & Dublaj AI", cat: "Yapay Zekâ & Otomasyon", icon: "🎙️", desc: "Metinleri doğal insan tonlamasıyla profesyonel sese çevirir." },
+      { id: 5, name: "Görüntü Tanıma Motoru", cat: "Yapay Zekâ & Otomasyon", icon: "👁️", desc: "Görsellerdeki nesne, metin ve desenleri yüksek doğrulukla analiz eder." },
+      { id: 6, name: "Prompt Mühendisliği Üssü", cat: "Yapay Zekâ & Otomasyon", icon: "✨", desc: "Yapay zekâ modelleri için optimize edilmiş komut şablonları." },
+      { id: 7, name: "Duygu & Trend Analizörü", cat: "Yapay Zekâ & Otomasyon", icon: "📡", desc: "Müşteri yorumları ve sosyal medya verilerinden duygu analizi çıkarır." },
+      { id: 8, name: "Akıllı Çeviri Köprüsü", cat: "Yapay Zekâ & Otomasyon", icon: "🌐", desc: "Teknik metinleri bağlamını koruyarak 40+ dile çevirir." },
+      { id: 9, name: "Sanal Müşteri Temsilcisi", cat: "Yapay Zekâ & Otomasyon", icon: "🤖", desc: "7/24 çalışan bilgi tabanlı destek botu oluşturucu." },
+
+      { id: 10, name: "Kod Üretici & Refactor", cat: "Yazılım & Geliştirici", icon: "⚡", desc: "Modern dillerde temiz kod üretimi ve performans iyileştirme." },
+      { id: 11, name: "API Test & Simülatör", cat: "Yazılım & Geliştirici", icon: "🔌", desc: "REST ve GraphQL uç noktalarını canlı olarak test edin." },
+      { id: 12, name: "JSON & XML Biçimlendirici", cat: "Yazılım & Geliştirici", icon: "🧩", desc: "Karmaşık veri yapılarını doğrular, sıkıştırır ve düzenler." },
+      { id: 13, name: "Regex Laboratuvarı", cat: "Yazılım & Geliştirici", icon: "🔎", desc: "Düzenli ifadeleri gerçek zamanlı eşleştirme ile test edin." },
+      { id: 14, name: "SQL Sorgu Optimize Edici", cat: "Yazılım & Geliştirici", icon: "🗄️", desc: "Yavaş veritabanı sorgularını hızlandıran akıllı indeks önerileri." },
+      { id: 15, name: "Web Performans Denetçisi", cat: "Yazılım & Geliştirici", icon: "⏱️", desc: "Sayfa yükleme hızı ve Core Web Vitals metrik analizi." },
+      { id: 16, name: "Git Sürüm Rehberi", cat: "Yazılım & Geliştirici", icon: "🌿", desc: "Dal yönetimi ve çakışma çözümü için interaktif komut üreteci." },
+      { id: 17, name: "Docker Konteyner Oluşturucu", cat: "Yazılım & Geliştirici", icon: "📦", desc: "Uygulamalarınız için hazır Dockerfile ve Compose şablonları." },
+      { id: 18, name: "Hata Ayıklama Asistanı", cat: "Yazılım & Geliştirici", icon: "🐞", desc: "Hata kayıtlarını analiz ederek kök neden ve çözüm önerir." },
+
+      { id: 19, name: "Neon UI Renk Paleti", cat: "Tasarım & Medya Stüdyo", icon: "🎨", desc: "Modern arayüzler için uyumlu gradyan ve neon renk kombinasyonları." },
+      { id: 20, name: "SVG Vektör İkon Stüdyosu", cat: "Tasarım & Medya Stüdyo", icon: "✒️", desc: "Ölçeklenebilir geometrik ikon ve logo taslakları oluşturun." },
+      { id: 21, name: "Görsel Sıkıştırıcı Pro", cat: "Tasarım & Medya Stüdyo", icon: "🖼️", desc: "Kalite kaybı olmadan WebP ve PNG boyut küçültme aracı." },
+      { id: 22, name: "Glassmorphism CSS Üreteci", cat: "Tasarım & Medya Stüdyo", icon: "🪟", desc: "Buzlu cam efektli kartlar için canlı bulanıklık ve kenarlık ayarı." },
+      { id: 23, name: "Tipografi & Font Eşleştirici", cat: "Tasarım & Medya Stüdyo", icon: "🔤", desc: "Başlık ve gövde metinleri için en okunaklı yazı tipi ikilileri." },
+      { id: 24, name: "Sosyal Medya Şablonları", cat: "Tasarım & Medya Stüdyo", icon: "📱", desc: "Gönderi ve hikâye boyutlarına uygun hazır tasarım ızgaraları." },
+      { id: 25, name: "3D Mockup Sahnesi", cat: "Tasarım & Medya Stüdyo", icon: "🧊", desc: "Uygulama ekran görüntülerinizi cihaz çerçevelerine yerleştirin." },
+      { id: 26, name: "Video Kare Hızı Hesaplayıcı", cat: "Tasarım & Medya Stüdyo", icon: "🎬", desc: "Kurgu ve render süreçleri için bit hızı ve boyut hesaplama." },
+      { id: 27, name: "QR & Barkod Tasarımcısı", cat: "Tasarım & Medya Stüdyo", icon: "📲", desc: "Özel renkli ve logolu yüksek çözünürlüklü QR kod üretici." },
+
+      { id: 28, name: "Canlı KPI Gösterge Paneli", cat: "Veri Analitiği & Finans", icon: "📈", desc: "Büyüme, dönüşüm ve gelir metriklerini tek bakışta izleyin." },
+      { id: 29, name: "Bütçe & Nakit Akışı Planlayıcı", cat: "Veri Analitiği & Finans", icon: "💳", desc: "Gelir-gider dengesi ve aylık tasarruf projeksiyon aracı." },
+      { id: 30, name: "Bileşik Getiri Simülatörü", cat: "Veri Analitiği & Finans", icon: "💹", desc: "Uzun vadeli yatırım ve birikim senaryolarını hesaplayın." },
+      { id: 31, name: "CSV & Excel Veri Temizleyici", cat: "Veri Analitiği & Finans", icon: "🧹", desc: "Tekrarlayan kayıtları ayıklar ve veri tablolarını düzenler." },
+      { id: 32, name: "Kâr Marjı & Maliyet Analizi", cat: "Veri Analitiği & Finans", icon: "🧮", desc: "Ürün ve hizmetler için başabaş noktası ve kârlılık hesabı." },
+      { id: 33, name: "Döviz & Birim Dönüştürücü", cat: "Veri Analitiği & Finans", icon: "💱", desc: "Uluslararası para birimleri ve teknik ölçü birimleri çevirici." },
+      { id: 34, name: "Fatura & Teklif Oluşturucu", cat: "Veri Analitiği & Finans", icon: "🧾", desc: "Kurumsal görünümlü proforma fatura ve fiyat teklifi taslağı." },
+      { id: 35, name: "Anket & Veri Görselleştirme", cat: "Veri Analitiği & Finans", icon: "📊", desc: "Ham istatistikleri okunabilir grafik ve özetlere dönüştürür." },
+      { id: 36, name: "Risk & Senaryo Modelleme", cat: "Veri Analitiği & Finans", icon: "⚖️", desc: "İş kararları için iyimser ve kötümser finansal simülasyon." },
+
+      { id: 37, name: "Kuantum Şifre Üreteci", cat: "Siber Güvenlik & Bulut", icon: "🔐", desc: "Kırılması imkânsız yüksek entropili parolalar oluşturur." },
+      { id: 38, name: "SSL & Alan Adı Denetleyici", cat: "Siber Güvenlik & Bulut", icon: "🔒", desc: "Sertifika geçerlilik süresi ve DNS güvenlik kayıt kontrolü." },
+      { id: 39, name: "Hash & Şifreleme Aracı", cat: "Siber Güvenlik & Bulut", icon: "🧬", desc: "SHA-256, SHA-512 ve Base64 doğrulama ve dönüştürme." },
+      { id: 40, name: "Güvenlik Duvarı Kural Üreteci", cat: "Siber Güvenlik & Bulut", icon: "🧱", desc: "Sunucu port ve IP erişim politikaları için yapılandırma." },
+      { id: 41, name: "Bulut Depolama Hesaplayıcı", cat: "Siber Güvenlik & Bulut", icon: "☁️", desc: "Yedekleme ve sunucu bant genişliği maliyet optimizasyonu." },
+      { id: 42, name: "Oltalama (Phishing) Analizörü", cat: "Siber Güvenlik & Bulut", icon: "🕵️", desc: "Şüpheli bağlantıları ve e-posta başlıklarını risk açısından tarar." },
+      { id: 43, name: "JWT Token Çözücü", cat: "Siber Güvenlik & Bulut", icon: "🎫", desc: "Kimlik doğrulama jetonlarının başlık ve yük içeriğini inceler." },
+      { id: 44, name: "Gizlilik Politikası Oluşturucu", cat: "Siber Güvenlik & Bulut", icon: "📜", desc: "KVKK ve GDPR uyumlu yasal metin taslakları hazırlar." },
+      { id: 45, name: "Sistem Kesinti İzleyici", cat: "Siber Güvenlik & Bulut", icon: "📶", desc: "Web servislerinin yanıt sürelerini ve erişilebilirliğini ölçer." },
+
+      { id: 46, name: "Sprint & Görev Panosu", cat: "Üretkenlik & İş Yönetimi", icon: "📋", desc: "Projelerinizi öncelik sırasına göre planlayın ve takip edin." },
+      { id: 47, name: "Odaklanma & Pomodoro Sayacı", cat: "Üretkenlik & İş Yönetimi", icon: "⏳", desc: "Derin çalışma seansları için akıllı zaman yönetimi." },
+      { id: 48, name: "Toplantı Notu & Karar Matrisi", cat: "Üretkenlik & İş Yönetimi", icon: "🗒️", desc: "Toplantı gündemlerini ve aksiyon maddelerini düzenler." },
+      { id: 49, name: "OKR Hedef Takip Sistemi", cat: "Üretkenlik & İş Yönetimi", icon: "🎯", desc: "Çeyreklik şirket ve ekip hedeflerini ölçülebilir kılın." },
+      { id: 50, name: "Hızlı Karalama & Not Defteri", cat: "Üretkenlik & İş Yönetimi", icon: "✏️", desc: "Fikirlerinizi anında kaydeden yerel tarayıcı not alanı." },
+      { id: 51, name: "Zaman Dilimi Planlayıcı", cat: "Üretkenlik & İş Yönetimi", icon: "🌍", desc: "Farklı ülkelerdeki ekipler için ortak toplantı saati bulucu." },
+      { id: 52, name: "E-Posta Şablon Kütüphanesi", cat: "Üretkenlik & İş Yönetimi", icon: "✉️", desc: "Profesyonel iş yazışmaları için hazır metin kalıpları." },
+      { id: 53, name: "Proje Yol Haritası Çizici", cat: "Üretkenlik & İş Yönetimi", icon: "🗺️", desc: "Ürün geliştirme aşamalarını zaman çizelgesine dökün." },
+      { id: 54, name: "Karar Verme Matrisi", cat: "Üretkenlik & İş Yönetimi", icon: "🧭", desc: "Seçenekleri kriterlere göre puanlayarak en doğru kararı seçin." }
+    ];
+    let activeCategory = "Tümü";
+    let favorites = JSON.parse(localStorage.getItem("teknova_favs") || "[1,10,19,37]");
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("liveClock").textContent = now.toLocaleTimeString("tr-TR");
+      document.getElementById("liveDate").textContent = now.toLocaleDateString("tr-TR", {
+        weekday: "long", year: "numeric", month: "long", day: "numeric"
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("sidebarBackdrop").classList.toggle("show");
+    }
+
+    function selectCategory(cat, navEl) {
+      activeCategory = cat;
+      document.querySelectorAll(".nav-item").forEach(el => {
+        el.classList.toggle("active", el.getAttribute("data-cat") === cat);
+      });
+      document.querySelectorAll(".cat-tab").forEach(btn => {
+        const label = btn.textContent;
+        btn.classList.toggle("active", (cat === "Tümü" && label.startsWith("Tümü")) || label.includes(cat));
+      });
+      if (window.innerWidth <= 920 && navEl) toggleSidebar();
+      renderModules();
+    }
+
+    function toggleFavorite(id, event) {
+      event.stopPropagation();
+      favorites = favorites.includes(id) ? favorites.filter(i => i !== id) : [...favorites, id];
+      localStorage.setItem("teknova_favs", JSON.stringify(favorites));
+      renderFavorites();
+      renderModules();
+    }
+
+    function renderFavorites() {
+      const strip = document.getElementById("favStrip");
+      document.getElementById("favCountBadge").textContent = favorites.length;
+      const favModules = MODULES.filter(m => favorites.includes(m.id));
+      if (favModules.length === 0) {
+        strip.innerHTML = `<div style="color:#94a3b8;font-size:13px;">Modül kartlarındaki ★ ikonuna tıklayarak favorilere ekleyebilirsiniz.</div>`;
+        return;
+      }
+      strip.innerHTML = favModules.map(m => `
+        <div class="fav-pill" onclick="openModule(${m.id})"><span>${m.icon}</span><span>${m.name}</span></div>
+      `).join("");
+    }
+
+    function renderModules() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("modulesGrid");
+      const filtered = MODULES.filter(m => {
+        const matchCat = activeCategory === "Tümü" ? true : activeCategory === "Favoriler" ? favorites.includes(m.id) : m.cat === activeCategory;
+        const matchQuery = m.name.toLowerCase().includes(query) || m.desc.toLowerCase().includes(query) || m.cat.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+      document.getElementById("gridHeading").textContent = `💠 ${activeCategory} (${filtered.length} Modül)`;
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:35px;color:#94a3b8;">Aramanızla eşleşen modül bulunamadı.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(m => `
+        <div class="module-card" onclick="openModule(${m.id})">
+          <div>
+            <div class="card-top">
+              <div class="mod-icon">${m.icon}</div>
+              <button class="fav-btn ${favorites.includes(m.id) ? 'active' : ''}" onclick="toggleFavorite(${m.id}, event)">★</button>
+            </div>
+            <h3>${m.name}</h3>
+            <p>${m.desc}</p>
+          </div>
+          <div class="card-footer">
+            <span class="cat-tag">${m.cat}</span>
+            <span class="launch-text">Başlat →</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openModule(id) {
+      const m = MODULES.find(item => item.id === id);
+      if (!m) return;
+      document.getElementById("modalTitle").innerHTML = `${m.icon} ${m.name}`;
+      document.getElementById("modalBody").innerHTML = `
+        <p>${m.desc}</p>
+        <div class="demo-box">
+          <b style="color:#00f0ff;display:block;margin-bottom:5px;">Modül Durumu: Hazır (v1.0)</b>
+          <span style="font-size:12.5px;color:#94a3b8;">Kategori: ${m.cat} • Kod: #TKN-${String(m.id).padStart(2, '0')}</span>
+        </div>
+        <button class="action-primary" onclick="closeModal()">Çalışma Alanına Dön</button>
+      `;
+      document.getElementById("moduleModal").style.display = "flex";
+    }
+
+    function openSystemModal(title, text) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalBody").innerHTML = `<p>${text}</p><button class="action-primary" onclick="closeModal()">Tamam</button>`;
+      document.getElementById("moduleModal").style.display = "flex";
+    }
+
+    function closeModal() { document.getElementById("moduleModal").style.display = "none"; }
+
+    renderFavorites();
+    renderModules();,
+        // TEKNOVA Firebase Entegrasyonu (Auth & Firestore)
+    (function() {
+      const base = ["https://www", "gstatic", "com/firebasejs/10.14.1/"].join(".");
+      const libs = ["firebase-app-compat.js", "firebase-auth-compat.js", "firebase-firestore-compat.js"];
+      let loaded = 0;
+      libs.forEach(file => {
+        const s = document.createElement("script");
+        s.src = base + file;
+        s.onload = () => {
+          loaded++;
+          if (loaded === libs.length) {
+            firebase.initializeApp({
+              apiKey: "AIzaSyBxZYXhfJITj6VgHHHKoo58_T0kIYHRJ7U",
+              authDomain: "vuslat-a9bd5." + "firebaseapp.com",
+              projectId: "vuslat-a9bd5",
+              storageBucket: "vuslat-a9bd5.firebasestorage.app",
+              messagingSenderId: "757001180650",
+              appId: "1:757001180650:web:cc2cd7c0d2809dfb830e93"
+            });
+            window.teknovaAuth = firebase.auth();
+            window.teknovaDB = firebase.firestore();
+            console.log("TEKNOVA Firebase Bağlantısı Hazır!");
+          }
+        };
+        document.body.appendChild(s);
+      });
+    })();
+
+  </script>
+</body>
+</html>
