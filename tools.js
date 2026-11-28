@@ -382,20 +382,50 @@ openModule = function(id) {
     body.appendChild(f);
     const o = el("div", outCss, "Cihazınızdan bir görsel seçin..."); o.id = "toolOut";
     body.appendChild(o);
-  } else if (id === 8 || id === 33) {
-    const i1 = el(id === 8 ? "textarea" : "input", inpCss); i1.id = "tIn1";
-    if (id === 33) { i1.type = "number"; i1.value = "30"; } else { i1.rows = 2; i1.placeholder = "Türkçe metin..."; }
-    const sel = el("select", inpCss); sel.id = "tIn2";
-    const opts = id === 8 ? new Array("en:İngilizce", "de:Almanca", "fr:Fransızca", "ar:Arapça") : new Array("USD:ABD Doları ($)", "EUR:Euro (€)", "GBP:Sterlin (£)", "TRY:Türk Lirası (₺)");
+   } else if (id === 8 || id === 33) {
+    const i1 = el(id === 8 ? "textarea" : "input", inpCss);
+    i1.id = "tIn1";
+    if (id === 33) {
+      i1.type = "number";
+      i1.value = "30";
+    } else {
+      i1.rows = 2;
+      i1.placeholder = "Türkçe metin...";
+    }
+    const sel = el("select", inpCss);
+    sel.id = "tIn2";
+    const opts = id === 8 ? new Array(
+      "en:İngilizce", "de:Almanca", "fr:Fransızca", "es:İspanyolca",
+      "it:İtalyanca", "ru:Rusça", "ar:Arapça", "ja:Japonca",
+      "ko:Korece", "zh:Çince", "pt:Portekizce", "nl:Hollandaca",
+      "az:Azerbaycanca", "uz:Özbekçe", "kk:Kazakça", "el:Yunanca",
+      "pl:Lehçe", "sv:İsveççe", "no:Norveççe", "da:Danca",
+      "fi:Fince", "cs:Çekçe", "hu:Macarca", "ro:Romence",
+      "bg:Bulgarca", "uk:Ukraynaca", "sr:Sırpça", "hr:Hırvatça",
+      "bs:Boşnakça", "sq:Arnavutça", "fa:Farsça", "ur:Urduca",
+      "hi:Hintçe", "bn:Bengalce", "id:Endonezce", "ms:Malayca",
+      "th:Tayca", "vi:Vietnamca", "he:İbranice", "ka:Gürcüce",
+      "hy:Ermenice", "sw:Svahili"
+    ) : new Array(
+      "USD:ABD Doları ($)", "EUR:Euro (€)",
+      "GBP:İngiliz Sterlini (£)", "TRY:Türk Lirası (₺)"
+    );
     opts.forEach(function(item) {
       const p = item.split(":");
-      const op = el("option", "", p.at(1)); op.value = p.at(0);
+      const op = el("option", "", p.at(1));
+      op.value = p.at(0);
       sel.appendChild(op);
     });
     const b = el("button", btnCss, id === 8 ? "🌐 Canlı Çevir" : "💱 Canlı Kur Hesapla");
     b.onclick = function() { runTool(id); };
-    const o = el("div", outCss, "Hazır..."); o.id = "toolOut";
-    body.appendChild(i1); body.appendChild(sel); body.appendChild(b); body.appendChild(o);
+    const o = el("div", outCss, "Hazır...");
+    o.id = "toolOut";
+    body.appendChild(i1);
+    body.appendChild(sel);
+    body.appendChild(b);
+    body.appendChild(o);
+  }
+
   } else if (id === 47) {
     pomoSec = 1500;
     const o = el("div", outCss + ";text-align:center;font-size:20px;color:#fff", "⏳ 25:00\nBaşlat butonuna basın"); o.id = "toolOut";
