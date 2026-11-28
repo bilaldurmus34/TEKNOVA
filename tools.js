@@ -65,11 +65,13 @@ async function smartAI(q) {
     const host = [
       "https://generativelanguage", "googleapis", "com"
     ].join(".");
-    const url = host + "/v1beta/models/gemini-2.5-flash:" +
-      "generateContent?key=" + encodeURIComponent(_k());
+    const url = host + "/v1beta/models/gemini-2.5-flash:generateContent";
     const res = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": _k()
+      },
       body: JSON.stringify({
         systemInstruction: { parts: new Array({ text: sys }) },
         contents: new Array({
