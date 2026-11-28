@@ -1,4 +1,4 @@
-btoa("AQ.Ab8RN6JkpDWf5FPXiMsqZ3IAVczmbE56RbzvXpH8fnzih4tDkg".split("").map(c=>String.fromCharCode(c.charCodeAt(0)^73)).reverse().join(""))
+const _G = "LiINPX0hIDMnL3EBORE/Mysbf3wMKyQzKh8IAHoTODoEIBEZD3wvHg05IgN/BxtxKwhnGAg=";
 let pomoTimer = null, pomoSec = 1500;
 let tasks = JSON.parse(
   localStorage.getItem("teknova_tasks_v4") || "null"
@@ -6,7 +6,9 @@ let tasks = JSON.parse(
 let chatHistory = new Array();
 
 function _k() {
-  return atob(_G).split("").reverse().join("");
+  return atob(_G).split("").reverse().map(function(c) {
+    return String.fromCharCode(c.charCodeAt(0) ^ 73);
+  }).join("");
 }
 
 function trLow(s) {
