@@ -54,7 +54,7 @@ async function smartAI(q) {
       const pages = d2.query && d2.query.pages;
       const pid = pages && Object.keys(pages).at(0);
       const txt = pid && pages[pid].extract;
-      if (txt && !txt.includes("şu maddeler kastedilmiş olabilir")) {
+            if (txt && !txt.includes("şu maddeler kastedilmiş olabilir") && !txt.includes("şu anlamlara gelebilir")) {
         const cum = txt.replace(/\b(I|II|III|IV|V|VI|VII|VIII|IX|X|Dr|Prof|No|[0-9]{1,2})\./g, "$1·")
           .split(/\. |\n+/).map(function(c) { return c.replace(/·/g, ".").trim(); })
           .filter(function(c) { return c.length > 25 && !c.startsWith("=="); });
