@@ -23,16 +23,12 @@ function _k() {
   return localStorage.getItem("tn_k") || "";
 }
 
-
-function _k() {
-  return atob(_G).split("").reverse().join("");
-}
-
+async function smartAI(q) {
   if (q.trim().startsWith("AIza")) {
     localStorage.setItem("tn_k", q.trim());
-    return "✅ Gemini API anahtarınız şifreli yerel hafızaya tanımlandı! Artık her soruyu sorabilirsiniz.";
+    return "✅ Gemini API anahtarınız kaydedildi! Artık her soruyu sorabilirsiniz.";
   }
-async function smartAI(q) {
+
   const s = trLow(q);
   const now = new Date();
   const expr = q.replace(/x/gi, "*").replace(/÷/g, "/")
@@ -49,6 +45,10 @@ async function smartAI(q) {
 
   if (s === "saat" || s === "saat kaç") {
     return "🕒 Saat: " + now.toLocaleTimeString("tr-TR") + " • Tarih: " + now.toLocaleDateString("tr-TR");
+  }
+
+  if (!_k()) {
+    return "🔑 Lütfen Google AI Studio'dan aldığınız AIza... anahtarını bu sohbet kutusuna bir kez gönderin.";
   }
 
   try {
