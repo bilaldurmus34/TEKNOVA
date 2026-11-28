@@ -1,4 +1,4 @@
-const _G = "LiINPX0hIDMnL3EBORE/Mysbf3wMKyQzKh8IAHoTODoEIBEZD3wvHg05IgN/BxtxKwhnGAg=";
+const _G = "GDAwFh0xEHsRPQ1cGww+OytqIiwmOiJ6L04oKj9+KScqIj1oHDs+e38nPiY7eic6cCE=";
 let pomoTimer = null, pomoSec = 1500;
 let tasks = JSON.parse(
   localStorage.getItem("teknova_tasks_v4") || "null"
@@ -65,12 +65,12 @@ async function smartAI(q) {
     const host = [
       "https://generativelanguage", "googleapis", "com"
     ].join(".");
-    const url = host + "/v1beta/models/gemini-2.5-flash:generateContent";
+    const url = host + "/v1beta/models/gemini-flash-latest:generateContent";
     const res = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "x-goog-api-key": _k()
+        "X-goog-api-key": _k()
       },
       body: JSON.stringify({
         systemInstruction: { parts: new Array({ text: sys }) },
