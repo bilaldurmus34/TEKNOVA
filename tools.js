@@ -73,7 +73,7 @@ async function smartAI(q) {
 
     for (let i = 0; i < Math.min(3, hits.length); i++) {
       const title = hits.at(i).title;
-      const extUrl = ["https://tr", "wikipedia", "org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&titles="].join(".") +
+      const extUrl = ["https://tr", "wikipedia", "org/w/api.php?action=query&prop=extracts&exchars=3500&explaintext=1&titles="].join(".") +
         encodeURIComponent(title) + "&format=json&origin=*";
       const r2 = await fetch(extUrl);
       const d2 = await r2.json();
@@ -82,14 +82,16 @@ async function smartAI(q) {
       const txt = pageId && pages[pageId].extract;
 
       if (txt && !txt.includes("şu maddeler kastedilmiş olabilir")) {
-                const cumleler = txt.split(/\. |\n+/).filter(Boolean);
-        let ozet = cumleler.slice(0, 3).join(". ") + ".";
+        const cumleler = txt.split(/\. |\n+/).filter(function(c) {
+          return c.length > 25 && !c.startsWith("==");
+        });
+        let ozet = cumleler.slice(0, 2).join(". ") + ".";
         if (s.includes("ne zaman") || s.includes("kaç yılında") || s.includes("nasıl") || s.includes("kim")) {
-          const ilgili = cumleler.find(function(c) {
-            return /[0-9]{4}|kurul|doğdu|ilan|başla/.test(trLow(c));
-          });
-          if (ilgili && !ozet.includes(ilgili)) {
-            ozet = ilgili + ". " + ozet;
+          const ilgili = cumleler.slice(1).find(function(c) {
+            return /[0-9]{4}/.test(c) && /kurul|doğdu|ilan|başla|açıl/.test(trLow(c));
+          }) || cumleler.slice(1).find(function(c) { return /[0-9]{4}/.test(c); });
+          if (ilgili) {
+            ozet = "<b style='color:#fff'>" + ilgili + ".</b><br>" + ozet;
           }
         }
         return "🌐 <b>" + title + ":</b><br>" + ozet;
