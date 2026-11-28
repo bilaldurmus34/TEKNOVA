@@ -274,14 +274,16 @@ renderModules();
     s.src = base + f;
     s.onload = function() {
       if (++ok === libs.length) {
-        firebase.initializeApp({
+               firebase.initializeApp({
           apiKey: "AIzaSyBxZYXhfJITj6VgHHHKoo58_T0kIYHRJ7U",
           authDomain: "vuslat-a9bd5." + "firebaseapp.com",
           projectId: "vuslat-a9bd5",
           storageBucket: "vuslat-a9bd5.firebasestorage.app",
           messagingSenderId: "757001180650",
-          appId: "1:757001180650:web:cc2cd7c0d2809dfb830e93"
+          appId: "1:757001180650:web:5cfe58fad364e31c830e93",
+          measurementId: "G-V03WCWBGB6"
         });
+
         window.teknovaAuth = firebase.auth();
         window.teknovaDB = firebase.firestore();
         window.teknovaAuth.onAuthStateChanged(async function(user) {
