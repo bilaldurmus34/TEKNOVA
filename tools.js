@@ -382,18 +382,10 @@ openModule = function(id) {
     body.appendChild(f);
     const o = el("div", outCss, "Cihazınızdan bir görsel seçin..."); o.id = "toolOut";
     body.appendChild(o);
-   } else if (id === 8 || id === 33) {
-    const i1 = el(id === 8 ? "textarea" : "input", inpCss);
-    i1.id = "tIn1";
-    if (id === 33) {
-      i1.type = "number";
-      i1.value = "30";
-    } else {
-      i1.rows = 2;
-      i1.placeholder = "Türkçe metin...";
-    }
-    const sel = el("select", inpCss);
-    sel.id = "tIn2";
+  } else if (id === 8 || id === 33) {
+    const i1 = el(id === 8 ? "textarea" : "input", inpCss); i1.id = "tIn1";
+    if (id === 33) { i1.type = "number"; i1.value = "30"; } else { i1.rows = 2; i1.placeholder = "Türkçe metin..."; }
+    const sel = el("select", inpCss); sel.id = "tIn2";
     const opts = id === 8 ? new Array(
       "en:İngilizce", "de:Almanca", "fr:Fransızca", "es:İspanyolca",
       "it:İtalyanca", "ru:Rusça", "ar:Arapça", "ja:Japonca",
@@ -412,20 +404,13 @@ openModule = function(id) {
     );
     opts.forEach(function(item) {
       const p = item.split(":");
-      const op = el("option", "", p.at(1));
-      op.value = p.at(0);
+      const op = el("option", "", p.at(1)); op.value = p.at(0);
       sel.appendChild(op);
     });
     const b = el("button", btnCss, id === 8 ? "🌐 Canlı Çevir" : "💱 Canlı Kur Hesapla");
     b.onclick = function() { runTool(id); };
-    const o = el("div", outCss, "Hazır...");
-    o.id = "toolOut";
-    body.appendChild(i1);
-    body.appendChild(sel);
-    body.appendChild(b);
-    body.appendChild(o);
-  }
-
+    const o = el("div", outCss, "Hazır..."); o.id = "toolOut";
+    body.appendChild(i1); body.appendChild(sel); body.appendChild(b); body.appendChild(o);
   } else if (id === 47) {
     pomoSec = 1500;
     const o = el("div", outCss + ";text-align:center;font-size:20px;color:#fff", "⏳ 25:00\nBaşlat butonuna basın"); o.id = "toolOut";
