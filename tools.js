@@ -35,7 +35,7 @@ async function smartAI(q) {
   }
 
   if (s.includes("nasılsın") || s.includes("naber")) return "Teşekkür ederim, harikayım! 🚀 Sen nasılsın?";
-  if (s.includes("iyiyim") || s.includes("sağ ol")) return "Bunu duyduğuma çok sevindim! Her zaman yanındayım.";
+    if (s.includes("iyiyim") || s.includes("sağ ol") || s.includes("teşekkür")) return "Rica ederim, ne demek! Her zaman yanındayım. 😊";
   if (s.includes("merhaba") || s.includes("selam")) return "Merhaba! 👋 NovaChat AI hizmetinde.";
   if (s.includes("kimsin") || s.includes("adın ne")) return "Ben TEKNOVA'nın canlı bilgi asistanı NovaChat AI.";
   if (s.includes("saat") || s.includes("tarih")) return "🕒 " + now.toLocaleTimeString("tr-TR") + " • " + now.toLocaleDateString("tr-TR");
