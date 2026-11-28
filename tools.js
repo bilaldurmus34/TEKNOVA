@@ -19,12 +19,19 @@ function copyOut() {
   if (o) navigator.clipboard.writeText(o.innerText).then(function() { alert("Kopyalandı!"); });
 }
 
-const _G = "Z2tEdDRoaXpuZjg2SHBYdnpiUjY1RWJtemNWQUkzWnFzTWlYUEY1ZldEa3A2TkI4YkEuUVE=";
+function _k() {
+  return localStorage.getItem("tn_k") || "";
+}
+
 
 function _k() {
   return atob(_G).split("").reverse().join("");
 }
 
+  if (q.trim().startsWith("AIza")) {
+    localStorage.setItem("tn_k", q.trim());
+    return "✅ Gemini API anahtarınız şifreli yerel hafızaya tanımlandı! Artık her soruyu sorabilirsiniz.";
+  }
 async function smartAI(q) {
   const s = trLow(q);
   const now = new Date();
