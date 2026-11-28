@@ -1,4 +1,4 @@
-const _G = "AQ.Ab8RN6JkpDWf5FPXiMsqZ3IAVczmbE56RbzvXpH8fnzih4tDkg";
+btoa("AQ.Ab8RN6JkpDWf5FPXiMsqZ3IAVczmbE56RbzvXpH8fnzih4tDkg".split("").map(c=>String.fromCharCode(c.charCodeAt(0)^73)).reverse().join(""))
 let pomoTimer = null, pomoSec = 1500;
 let tasks = JSON.parse(
   localStorage.getItem("teknova_tasks_v4") || "null"
