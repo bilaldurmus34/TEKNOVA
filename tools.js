@@ -41,33 +41,30 @@ async function smartAI(q) {
   if (s.includes("kimsin") || s.includes("adın ne")) return "Ben TEKNOVA'nın canlı bilgi asistanı NovaChat AI.";
   if (s.includes("saat") || s.includes("tarih")) return "🕒 " + now.toLocaleTimeString("tr-TR") + " • " + now.toLocaleDateString("tr-TR");
 
-  try {
-    const cleanQ = q.replace(/\?|nedir|kimdir|ne zaman kuruldu|kaç yılında|hakkında/gi, "").trim();
-    const base = ["https://tr", "wikipedia", "org"].join(".");
-    const r1 = await fetch(base + "/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(cleanQ || q) + "&format=json&origin=*");
-    const d1 = await r1.json();
-    const hits = (d1.query && d1.query.search) || new Array();
-
-    for (let i = 0; i < Math.min(3, hits.length); i++) {
-      const title = hits.at(i).title;
-      const r2 = await fetch(base + "/w/api.php?action=query&prop=extracts&exchars=3500&explaintext=1&titles=" + encodeURIComponent(title) + "&format=json&origin=*");
-      const d2 = await r2.json();
-      const pages = d2.query && d2.query.pages;
-      const pid = pages && Object.keys(pages).at(0);
-      const txt = pid && pages[pid].extract;
-      if (txt && !txt.includes("şu maddeler kastedilmiş olabilir") && !txt.includes("şu anlamlara gelebilir")) {
-        const cum = txt.replace(/\b(I|II|III|IV|V|VI|VII|VIII|IX|X|Dr|Prof|No|[0-9]{1,2})\./g, "$1·")
-          .split(/\. |\n+/).map(function(c) { return c.replace(/·/g, ".").trim(); })
-          .filter(function(c) { return c.length > 25 && !c.startsWith("=="); });
-        let oz = cum.slice(0, 2).join(". ") + ".";
-        if (s.includes("ne zaman") || s.includes("kaç yılında") || s.includes("kim")) {
-          const ilg = cum.slice(1).find(function(c) { return /[0-9]{4}/.test(c); });
-          if (ilg) oz = ilg + ".\n" + oz;
+    try {
+    const cleanQ = q.replace(/\?|şidmi|şimdi|bana|ile|ilgili|spoiler|ver|anlat|söyle|yaz|nedir|kimdir|ne zaman kuruldu|kaç yılında|hakkında/gi, " ")
+      .replace(/\s+/g, " ").trim();
+    const langs = new Array("tr", "en");
+    for (let l = 0; l < langs.length; l++) {
+      const base = ["https://" + langs.at(l), "wikipedia", "org"].join(".");
+      const r1 = await fetch(base + "/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(cleanQ || q) + "&format=json&origin=*");
+      const d1 = await r1.json();
+      const hits = (d1.query && d1.query.search) || new Array();
+      if (hits.length) {
+        const title = hits.at(0).title;
+        const r2 = await fetch(base + "/w/api.php?action=query&prop=extracts&exchars=2500&explaintext=1&titles=" + encodeURIComponent(title) + "&format=json&origin=*");
+        const d2 = await r2.json();
+        const pages = d2.query && d2.query.pages;
+        const pid = pages && Object.keys(pages).at(0);
+        const txt = pid && pages[pid].extract;
+        if (txt && !txt.includes("şu maddeler kastedilmiş olabilir") && !txt.includes("şu anlamlara gelebilir")) {
+          const oz = txt.split(/\. |\n+/).filter(function(c) { return c.length > 25 && !c.startsWith("=="); }).slice(0, 2).join(". ") + ".";
+          return "🌐 " + title + ":\n" + oz;
         }
-        return "🌐 " + title + ":\n" + oz;
       }
     }
   } catch (e) {}
+
   return "🧠 “" + q + "” için daha kısa bir anahtar kelime deneyebilirsin.";
 }
 function compressRealImage(file) {
